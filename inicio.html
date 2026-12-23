@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  
+  <meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+  <title>Repositório da pesquisa (teste)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+// Versão de teste: no lugar do Google, a tela conversa com a página que a contém
+(function () {
+  var st = {}; try { st = JSON.parse(window.name || '{}'); } catch (e) {} var ls = st.ls || {}, n = 0, espera = {};
+  var mandar = function (m) { window.parent.postMessage(m, '*'); };
+  window.__SEM_DOWNLOAD = true; var avisos = {};
+  window.__SALVAR = function (nome, blob, avisa) { avisos[++n] = avisa; mandar({ salva: n, nome: nome, blob: blob }); };
+  window.addEventListener('message', function (e) { if (e.source === window.parent && e.data && avisos[e.data.salvou]) { if (e.data.erro) avisos[e.data.salvou](e.data.erro); delete avisos[e.data.salvou]; } });
+  Object.defineProperty(window, 'localStorage', { configurable: true, value: { getItem: function (k) { return k in ls ? ls[k] : null; }, setItem: function (k, v) { ls[k] = String(v); mandar({ ls: k, v: String(v) }); }, removeItem: function (k) { delete ls[k]; mandar({ ls: k, v: null }); } } });
+  window.addEventListener('message', function (e) { if (e.source !== window.parent || !e.data || !espera[e.data.resp]) return; var p = espera[e.data.resp]; delete espera[e.data.resp]; if (e.data.erro) p.falha(new Error(e.data.erro)); else p.ok(e.data.r); });
+  window.google = { script: { url: { getLocation: function (f) { setTimeout(function () { f({ parameter: st.param || {}, hash: '' }); }, 0); } }, get run() {
+    var ok = function () {}, falha = function () {}, p = new Proxy({}, { get: function (_, nome) {
+      if (nome === 'withSuccessHandler') return function (f) { ok = f; return p; }; if (nome === 'withFailureHandler') return function (f) { falha = f; return p; };
+      return function () { espera[++n] = { ok: ok, falha: falha }; mandar({ pede: n, fn: nome, args: JSON.parse(JSON.stringify(Array.prototype.slice.call(arguments))) }); }; } });
+    return p; } } };
+  document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href]'), h = a && a.getAttribute('href'); if (h && h.indexOf('https://endereco-do-repositorio.exemplo') === 0) { e.preventDefault(); mandar({ ir: h.slice(39) }); } });
+})();
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Aparência comum às páginas Inicio e Enviar -->
+<style>
+    :root {
+      color-scheme: light;
+      --bg: #eef3f2; --card: #ffffff; --ink: #17302f; --ink-2: #4f6463; --line: #d5e0de;
+      --pri: #0f6b6b; --pri-ink: #ffffff; --pri-soft: #e1f0ee; --pri-line: #9cc9c4;
+      --sel: #0f6b6b; --warn-bg: #fff4dc; --warn-ink: #6b4a00; --err: #b3261e; --err-bg: #fdecea;
+      --ok: #1d6b3a; --ok-bg: #e5f4ea; --focus: #f0a500;
+      /* nomes usados pela versão de teste */
+      --surface-0: var(--bg); --surface-1: var(--card); --border: var(--line); --text-primary: var(--ink); --text-secondary: var(--ink-2); --ok-fundo: var(--ok-bg); --accent: var(--pri);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:where(:not([data-theme=light])) {
+        color-scheme: dark;
+        --bg: #0e1a1a; --card: #162625; --ink: #e6f0ef; --ink-2: #a7bab8; --line: #2b4140;
+        --pri: #4fb8b0; --pri-ink: #062020; --pri-soft: #1c3735; --pri-line: #2f6461;
+        --sel: #4fb8b0; --warn-bg: #3a3018; --warn-ink: #f3d48a; --err: #ffb4ab; --err-bg: #3b1b18;
+        --ok: #a5dcb7; --ok-bg: #173323; --focus: #f0b429;
+      }
+    }
+    :root[data-theme=dark] {
+      color-scheme: dark;
+      --bg: #0e1a1a; --card: #162625; --ink: #e6f0ef; --ink-2: #a7bab8; --line: #2b4140;
+      --pri: #4fb8b0; --pri-ink: #062020; --pri-soft: #1c3735; --pri-line: #2f6461;
+      --sel: #4fb8b0; --warn-bg: #3a3018; --warn-ink: #f3d48a; --err: #ffb4ab; --err-bg: #3b1b18;
+      --ok: #a5dcb7; --ok-bg: #173323; --focus: #f0b429;
+    }
+    * { box-sizing: border-box; min-width: 0; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 Figtree, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow-x: clip; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    a { color: var(--pri); }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+    header.topo { background: var(--pri); color: var(--pri-ink); }
+    header.topo .in { max-width: 1180px; margin: 0 auto; padding: 14px 20px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    header.topo .marca { font-weight: 800; font-size: 19px; letter-spacing: -.01em; }
+    header.topo .sub { opacity: .85; font-size: 14px; }
+    header.topo .esp { flex: 1; }
+    header.topo button { background: transparent; border: 1px solid currentColor; color: inherit; border-radius: 999px; padding: 6px 14px; font-size: 14px; cursor: pointer; }
+
+    main { max-width: 1180px; margin: 0 auto; padding: 24px 20px 60px; }
+    .msg { border-radius: 12px; padding: 14px 16px; margin: 0 0 18px; white-space: pre-wrap; }
+    .msg.aviso { background: var(--warn-bg); color: var(--warn-ink); }
+    .msg.erro { background: var(--err-bg); color: var(--err); }
+    .msg.ok { background: var(--ok-bg); color: var(--ok); }
+    .escondido { display: none !important; }
+    .cartao { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px; margin-bottom: 18px; }
+    .ajuda { color: var(--ink-2); font-size: 14px; }
+    .abas { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .abas button { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+    .abas button[aria-selected=true] { background: var(--pri); border-color: var(--pri); color: var(--pri-ink); }
+
+    h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.1; margin: 0 0 8px; letter-spacing: -.02em; }
+    h2 { font-size: 26px; line-height: 1.15; margin: 0 0 6px; letter-spacing: -.01em; }
+    .lead { color: var(--ink-2); margin: 0 0 22px; max-width: 70ch; }
+
+    .q { margin: 0 0 28px; }
+    .q-t { display: block; font-weight: 700; font-size: 18px; margin-bottom: 2px; }
+    .q-t .opc { font-weight: 500; font-size: 14px; color: var(--ink-2); margin-left: 6px; }
+    .q-d { color: var(--ink-2); font-size: 15px; margin: 0 0 10px; max-width: 70ch; }
+    .q-ex { color: var(--ink-2); font-size: 14px; margin: 6px 0 0; }
+    .q-ex b { font-weight: 600; color: var(--ink); }
+    .q-err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+    .q-err:empty { display: none; }
+    .q.invalida input[type=text], .q.invalida input[type=date], .q.invalida input[type=search], .q.invalida textarea, .q.invalida .cards, .q.invalida .chips, .q.invalida .checagem { outline: 2px solid var(--err); outline-offset: 3px; border-radius: 10px; }
+    details.saiba { margin-top: 8px; font-size: 15px; }
+    details.saiba summary { cursor: pointer; color: var(--pri); font-weight: 600; }
+    details.saiba div { padding: 8px 0 0 2px; color: var(--ink-2); }
+
+    input[type=text], input[type=url], input[type=date], input[type=password], input[type=search], textarea, select {
+      width: 100%; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--card); font-size: 16px;
+    }
+    textarea { min-height: 110px; resize: vertical; line-height: 1.5; }
+    input:focus, textarea:focus, select:focus { border-color: var(--pri); outline: none; box-shadow: 0 0 0 3px var(--pri-soft); }
+    .curto { max-width: 220px; }
+    .medio { max-width: 460px; }
+    .contador { font-size: 14px; color: var(--ink-2); text-align: right; margin-top: 4px; }
+    .contador.excedido { color: var(--err); font-weight: 700; }
+    .linha2 { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .linha2 input { width: 130px; }
+
+    .card-op { position: relative; text-align: left; border: 1.5px solid var(--line); background: var(--card); border-radius: 12px; padding: 12px 14px 12px 44px; cursor: pointer; min-height: 52px; display: grid; align-content: center; gap: 2px; }
+    .card-op:hover { border-color: var(--pri-line); }
+    .card-op::before { content: ""; position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--line); background: var(--card); }
+    .card-op.multi::before { border-radius: 5px; }
+    .card-op[aria-checked=true] { border-color: var(--sel); background: var(--pri-soft); box-shadow: inset 0 0 0 1px var(--sel); }
+    .card-op[aria-checked=true]::before { border-color: var(--sel); background: var(--sel); box-shadow: inset 0 0 0 3px var(--card); }
+    .card-op.multi[aria-checked=true]::before { box-shadow: none; background: var(--sel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3 3 7-7' stroke='white' stroke-width='2.4' fill='none'/%3E%3C/svg%3E") center/12px no-repeat; }
+    .card-op b { font-weight: 600; font-size: 16px; }
+    .card-op small { color: var(--ink-2); font-size: 14px; line-height: 1.35; }
+    .card-op[aria-disabled=true] { opacity: .45; cursor: not-allowed; }
+
+    /* botões */
+    .btn { border-radius: 12px; padding: 12px 20px; border: 1.5px solid var(--line); background: var(--card); cursor: pointer; font-weight: 600; font-size: 16px; min-height: 48px; }
+    .btn.pri { background: var(--pri); border-color: var(--pri); color: var(--pri-ink); }
+    .btn.leve { border-style: dashed; border-color: var(--pri-line); color: var(--pri); background: transparent; }
+    .btn.link { border: 0; background: transparent; color: var(--pri); padding: 6px 0; min-height: 0; }
+    .btn:disabled { opacity: .6; cursor: wait; }
+    .nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; padding-top: 18px; border-top: 1px solid var(--line); flex-wrap: wrap; align-items: center; }
+    .checagem label { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; font-size: 16px; cursor: pointer; }
+    .checagem input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--pri); flex: none; }
+
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+    .carregando { text-align: center; padding: 60px; color: var(--ink-2); }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+    @media (max-width: 600px) { header.topo .desc { display: none; } }
+</style>
+
+  <style>
+  /* Menu, ajuda e tour: comuns a todas as telas. Cada tela chama menuGeral() quando os dados chegam. */
+  .marca a { color: inherit; text-decoration: none; }
+  #menuGeral { display: flex; gap: 2px; margin: 0 4px; }
+  #menuGeral a { color: inherit; text-decoration: none; padding: 7px 11px; border-radius: 8px; font-size: 16px; white-space: nowrap; }
+  #menuGeral a:hover { background: rgba(255, 255, 255, .14); }
+  #menuGeral a[aria-current=page] { background: rgba(255, 255, 255, .2); font-weight: 700; }
+  #conta { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+  #conta .nome { max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #conta button, #conta a { background: transparent; border: 1px solid currentColor; color: inherit; border-radius: 999px; padding: 6px 13px; font: inherit; line-height: 1.4; cursor: pointer; text-decoration: none; white-space: nowrap; }
+  @media (max-width: 1480px) { #geradoEm { display: none; } }
+  @media (max-width: 1150px) { #menuGeral { order: 9; flex-basis: 100%; margin: 0 -8px; } }
+  @media (max-width: 700px) {
+    #menuGeral { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 0; }
+    #menuGeral a { padding: 8px 2px; font-size: 14.5px; letter-spacing: -.01em; text-align: center; background: rgba(255, 255, 255, .08); }
+    #conta .nome, #geradoEm, header.topo #recarregar { display: none; } #conta button, #conta a { padding: 6px 11px; }
+    header.topo .marca, #barra b { font-size: 17px !important; }
+    header.topo .in { padding: 12px 16px !important; gap: 8px 10px !important; }
+  }
+
+  header.topo, #barra { background: #0f6b6b !important; color: #fff !important; } header.topo .in { max-width: 1500px !important; }
+  body.publica header.topo .in { max-width: 1180px !important; }
+  #tourFoco { position: fixed; z-index: 90; border-radius: 12px; box-shadow: 0 0 0 3px #f0a500, 0 0 0 9999px rgba(8, 24, 24, .62); pointer-events: none; }
+  #tourFundo { position: fixed; inset: 0; z-index: 89; }
+  #tourCartao { position: fixed; z-index: 91; width: min(400px, calc(100vw - 24px)); background: #fff; color: #17302f; border-radius: 14px; padding: 20px; font: 17px/1.5 Figtree, system-ui, sans-serif; box-shadow: 0 10px 40px rgba(0, 0, 0, .3); }
+  #tourCartao h2 { font-size: 21px; line-height: 1.2; margin: 0 0 8px; color: inherit; }
+  #tourCartao p { margin: 0 0 16px; }
+  #tourCartao .conta { font-size: 14px; color: #4f6463; margin: 0 0 6px; }
+  #tourCartao .pe { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
+  #tourCartao button, #tourCartao .pe a { font: inherit; font-size: 16px; font-weight: 600; border-radius: 10px; padding: 10px 16px; border: 1.5px solid #d5e0de; background: #fff; color: #17302f; cursor: pointer; text-decoration: none; }
+  #tourCartao .seguir { background: #0f6b6b; border-color: #0f6b6b; color: #fff; }
+  #tourCartao .fechar { border: 0; padding: 10px 4px; color: #0f6b6b; }
+  #menuGeral a { display: inline-flex; gap: 7px; align-items: center; } .icone { flex: none; }
+  #etapa { background: #e1f0ee; color: #17302f; font: 16px/1.4 Figtree, system-ui, sans-serif; } #etapa > div { max-width: 1440px; margin: 0 auto; padding: 10px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+  #etapa ol { list-style: none; display: flex; align-items: center; margin: 0; padding: 0; } #etapa li { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #fff; color: #4f6463; border: 1.5px solid #b5cfcb; } #etapa li + li { margin-left: 18px; position: relative; } #etapa li + li::before { content: ""; position: absolute; right: 31px; width: 18px; height: 2px; background: #b5cfcb; }
+  #etapa li.feito { color: #0f6b6b; border-color: #0f6b6b; } #etapa li.aqui { background: #0f6b6b; border-color: #0f6b6b; color: #fff; width: 40px; height: 40px; } #etapa li.aqui::before { right: 39px !important; }
+  #etapa p { margin: 0; flex: 1 1 380px; } #etapa p b { font-weight: 700; }
+  #etapa button { font: inherit; font-weight: 600; display: inline-flex; gap: 7px; align-items: center; border: 1.5px solid #0f6b6b; background: #fff; color: #0f6b6b; border-radius: 10px; padding: 6px 13px; cursor: pointer; min-height: 40px; } #etapa button.nova { background: #0f6b6b; color: #fff; }
+  @media (max-width: 700px) { #etapa > div { padding: 10px 14px; } #etapa p { flex-basis: 100%; font-size: 15px; order: 3; } #etapa ol { flex: 1; } #etapa li { width: 26px; height: 26px; } #etapa li svg { width: 14px; height: 14px; } #etapa li.aqui { width: 34px; height: 34px; } #etapa li.aqui svg { width: 18px; height: 18px; } #etapa li + li { margin-left: 11px; } #etapa li + li::before { right: 25px; width: 11px; } #etapa li.aqui::before { right: 33px !important; } #menuGeral a { justify-content: center; gap: 5px; } #menuGeral a .icone { width: 16px; height: 16px; } }
+</style>
+<script>
+  /** Ícones de traço, iguais em todas as telas. */
+  var ICONES = {
+    casa: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
+    enviar: '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v5h16v-5"/>',
+    triar: '<path d="M4 5h16l-6 8v6l-4 2v-8z"/>',
+    ficha: '<path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 7h3"/>',
+    revisar: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5.5-6"/>',
+    quadro: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/>',
+    analise: '<path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12.500 16V8M17 16v-6"/>',
+    ajuda: '<circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.600 2.600 0 1 1 3.700 2.500c-.8.4-1.200.9-1.200 1.800M12 17v.2"/>',
+    lugar: '<path d="M12 21s7-6.500 7-12a7 7 0 0 0-14 0c0 5.500 7 12 7 12z"/><circle cx="12" cy="9" r="2.500"/>',
+    calendario: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    barras: '<path d="M4 6h14M4 12h9M4 18h5"/>',
+    pontos: '<circle cx="6" cy="7" r="2.500"/><circle cx="18" cy="6" r="2.500"/><circle cx="13" cy="17" r="3"/><path d="M8.500 7l7-.8M7 9.300l4.500 5.300M17 8.300L14.300 14"/>',
+    pessoas: '<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6"/><path d="M16 5a3.500 3.500 0 0 1 0 6.500M18 14.500c2.300.8 3.500 2.700 3.500 5.500"/>',
+    pessoa: '<circle cx="12" cy="8" r="4"/><path d="M4.500 21c0-4.500 3.500-7 7.500-7s7.500 2.500 7.500 7"/>',
+    texto: '<path d="M4 6V4h16v2M12 4v16M9 20h6"/>',
+    olho: '<path d="M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    mao: '<path d="M5 3l5 17 2.500-7L19.500 10.500z"/>',
+    alerta: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.2"/>',
+    ajustes: '<path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.500"/><circle cx="10" cy="17" r="2.500"/>',
+    baixar: '<path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 20h16"/>',
+    cheia: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+    cima: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M12 21v-5M9.500 18.500L12 21l2.500-2.500" />',
+    frente: '<path d="M3 19h18M6 19V9M12 19V5M18 19v-7"/>',
+    girar: '<path d="M20 12a8 8 0 1 1-2.500-5.800"/><path d="M20 3v4h-4"/>',
+    voltar: '<path d="M4 9h11a5 5 0 0 1 0 10H8"/><path d="M8 5L4 9l4 4"/>',
+    cadeado: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+    busca: '<circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/>',
+    sim: '<path d="M4 12.500l5.500 5.500L20 7"/>',
+    nao: '<path d="M6 6l12 12M18 6L6 18"/>',
+    seta: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    tocar: '<path d="M7 4l13 8-13 8z"/>',
+    livro: '<path d="M12 6c-2-2-5-2-9-2v15c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2zM12 6v15"/>'
+  };
+  function icone(n, t) { return '<svg class="icone" width="' + (t || 20) + '" height="' + (t || 20) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONES[n] || '') + '</svg>'; }
+
+  /** O caminho de cada documento. As telas mostram em que etapa a pessoa está. */
+  var ETAPAS = [
+    { ic: 'enviar', nome: 'Reunir', quem: 'Bolsistas e coordenação', frase: 'Trazer leis, documentos e estudos para o repositório.' },
+    { ic: 'triar', nome: 'Triar', quem: 'Bolsistas, em dupla', frase: 'Decidir o que entra na pesquisa. Duas pessoas respondem, sem ver a resposta uma da outra.' },
+    { ic: 'ficha', nome: 'Registrar', quem: 'Bolsistas', frase: 'Preencher a ficha do que foi aceito: resumo, trechos e números.' },
+    { ic: 'revisar', nome: 'Revisar', quem: 'Coordenação', frase: 'A coordenação resolve as dúvidas e confere as fichas prontas.' },
+    { ic: 'analise', nome: 'Analisar', quem: 'Toda a equipe', frase: 'Consultar o que foi reunido e ver o conjunto em gráficos, mapas e redes.' }
+  ];
+  function etapaDe(tela, par) { par = par || {}; if (tela === 'enviar' || tela === 'buscar') return 0; if (tela === 'triagem') return par.aba === 'fichas' ? 2 : par.aba === 'desempate' ? 3 : 1; if (tela === 'fichas') return 2; if (tela === 'painel' && par.situacao === 'revisar') return 3; return 4; }
+  function faixaDeEtapa(tela, i, url, papel) {
+    var v = document.getElementById('etapa'), topo = document.querySelector('header.topo, #barra'); if (v) v.remove(); var e = document.createElement('div'), t = ETAPAS[i]; e.id = 'etapa';
+    e.innerHTML = '<div><ol aria-hidden="true">' + ETAPAS.map(function (x, k) { return '<li class="' + (k < i ? 'feito' : k === i ? 'aqui' : '') + '" title="' + x.nome + '">' + icone(x.ic, k === i ? 21 : 17) + '</li>'; }).join('') + '</ol><p><b>Etapa ' + (i + 1) + ' de 5: ' + t.nome + '.</b> ' + t.frase + '</p><button type="button">' + icone('tocar', 16) + 'Como funciona</button></div>';
+    var b = e.querySelector('button'); if (!lembrar('repositorio.tour.' + tela)) b.className = 'nova'; b.addEventListener('click', function () { b.className = ''; tour(tela, url, papel); }); topo.parentNode.insertBefore(e, topo.nextSibling);
+  }
+
+  /** Guarda leve no navegador; se estiver bloqueado, a tela segue funcionando. */
+  function lembrar(k, v) { try { if (v === undefined) return window.localStorage.getItem(k); if (v === null) window.localStorage.removeItem(k); else window.localStorage.setItem(k, v); } catch (e) { /* sem memória no navegador */ } return null; }
+
+  /** atual: 'inicio', 'buscar', 'enviar', 'triagem', 'fichas', 'painel' ou 'analises'. As análises mostram temas sugeridos, por isso só a coordenação vê o link; as buscas também são dela. */
+  function menuGeral(atual, url, papel, eu) {
+    var n = document.getElementById('menuGeral'); if (!n) return; n.textContent = ''; eu = eu || {};
+    var link = function (p) { return url + (p === 'inicio' ? '' : '?p=' + p); };
+    var no = function (tag, a, pai) { var e = document.createElement(tag); Object.keys(a).forEach(function (k) { if (k === 'textContent') e.textContent = a[k]; else e.setAttribute(k, a[k]); }); pai.appendChild(e); return e; };
+    [['inicio', 'Início', 'casa'], ['buscar', 'Buscar', 'busca'], ['enviar', 'Enviar', 'enviar'], ['triagem', 'Triagem', 'triar'], ['fichas', 'Fichas', 'ficha'], ['painel', 'Quadro geral', 'quadro'], ['analises', 'Análises', 'analise']].forEach(function (x) {
+      if ((x[0] === 'analises' || x[0] === 'buscar') && papel !== 'coordenacao') return;
+      var a = no('a', { textContent: x[1], href: link(x[0]), target: '_top' }, n);
+      a.insertAdjacentHTML('afterbegin', icone(x[2], 18));
+      if (x[0] === atual) a.setAttribute('aria-current', 'page');
+    });
+    var c = document.getElementById('conta') || no('div', { id: 'conta' }, n.parentNode); c.textContent = '';
+    if (eu.nome) no('span', { 'class': 'nome', textContent: eu.nome, title: eu.nome + (eu.codigo ? ', código ' + eu.codigo : '') }, c);
+    no('button', { type: 'button', id: 'btAjuda', textContent: 'Ajuda', title: 'Ver como esta tela funciona' }, c).addEventListener('click', function () { tour(atual, url, papel); });
+    no('a', { id: 'btSair', textContent: 'Sair', href: link('inicio'), target: '_top' }, c).addEventListener('click', function () { ['chave', 'coletor', 'revisor'].forEach(function (k) { lembrar('repositorio.' + k, null); }); });
+    if (eu.codigo) lembrar('repositorio.coletor', eu.codigo);
+    if (menuGeral.pronto) return; menuGeral.pronto = true;
+    var abrir = function (l) {
+      if (atual !== 'inicio') faixaDeEtapa(atual, etapaDe(atual, l && l.parameter), url, papel);
+      if (l && l.parameter && l.parameter.tour) { setTimeout(function () { tour(atual, url, papel, true); }, 500); return; }
+    };
+    if (window.google && google.script && google.script.url) google.script.url.getLocation(abrir); else abrir(null);
+  }
+
+  /** Pede o arquivo ao servidor e baixa no computador. A pasta do Drive continua fechada. */
+  function baixarArquivo(chave, id, botao) {
+    var antes = botao.textContent, fim = function (t) { botao.disabled = false; botao.textContent = t; if (t !== antes) setTimeout(function () { botao.textContent = antes; }, 5000); };
+    botao.disabled = true; botao.textContent = 'Buscando…';
+    google.script.run.withSuccessHandler(function (r) {
+      if (window.__SEM_DOWNLOAD) return fim('Na versão de teste não dá para baixar');
+      var b = atob(r.base64), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([u], { type: r.tipo })); a.download = r.nome; document.body.appendChild(a); a.click(); a.remove(); fim(antes);
+    }).withFailureHandler(function (e) { fim(String(e && e.message || e).replace(/^(Error|Exception): /, '').slice(0, 90)); }).getArquivo(chave, id);
+  }
+
+  // ------------------------------------------------------------ tour
+  // Cada passo: [o que destacar, título, texto, papel (vazio = todos)]. Passo cujo alvo não está na tela é pulado.
+  var TOUR = {
+    inicio: [
+      ['', 'Bem-vindo ao repositório', 'Aqui a equipe reúne documentos e estudos sobre a violência sexual contra crianças e adolescentes em Pernambuco. Em poucos passos você conhece o caminho.'],
+      ['#proximo', 'Seu próximo passo', 'A ferramenta escolhe por você o que é mais urgente. Na dúvida, comece por aqui.'],
+      ['#tarefas', 'O caminho de cada documento', 'São cinco etapas, sempre nesta ordem. O número mostra quantos itens esperam em cada uma.'],
+      ['#menuGeral', 'O menu', 'Leva direto a cada tela. Em todas elas, uma faixa no alto diz em que etapa você está.'],
+      ['#consultas', 'Enviar e consultar', 'Tem um PDF ou um Word? Envie e a ferramenta lê o arquivo para você. Para procurar algo, abra o quadro geral.'],
+      ['#pessoas', 'Pessoas e acessos', 'Aqui a coordenação cria a chave de cada pessoa. Se alguém sair da equipe, é só desligar o acesso.', 'coordenacao'],
+      ['#btAjuda', 'Ajuda em qualquer tela', 'Este botão explica a tela em que você está. Pode rever quantas vezes quiser.']
+    ],
+    buscar: [
+      ['#garantia', 'Pode buscar sem medo', 'Uma busca nova só acrescenta. O que a equipe já avaliou continua como está.'],
+      ['#termos-tema', 'Escolha as palavras', 'A ferramenta já traz os termos do protocolo. Tire no x, ou escreva outro e aperte Enter.'],
+      ['[role=radiogroup]', 'Pernambuco ou Brasil', 'Em Pernambuco, tudo o que é novo vai para a triagem. No Brasil são milhares, por isso vai uma amostra sorteada.'],
+      ['#btBuscar', 'Buscar', 'A ferramenta consulta as bases, tira os repetidos e mostra só o que é novo. Você confere antes de enviar.'],
+      ['#historico', 'Levantamentos já feitos', 'Cada busca fica registrada com data e termos. Dá para refazer uma busca antiga com um clique.']
+    ],
+    enviar: [
+      ['#soltar', 'Escolha um ou vários arquivos', 'Pode arrastar para cá. A ferramenta lê o texto no seu computador, antes de guardar qualquer coisa.'],
+      ['#cuidado', 'O cuidado mais importante', 'Não envie nada que identifique uma vítima, a família dela ou um suposto agressor. A ferramenta avisa quando acha CPF ou número de processo, mas não percebe tudo.'],
+      ['#comoFunciona', 'Você tem a última palavra', 'A ferramenta sugere tipo, título, ano e tema. Ela erra. Você confere, corrige e só então envia.']
+    ],
+    triagem: [
+      ['.abas-topo', 'As partes da triagem', 'Avaliar mostra um trabalho por vez. Fichas a preencher traz o que já foi aceito.'],
+      ['.obra', 'Leia o título e o resumo', 'Basta isso para decidir. Se não houver resumo, abra o original.'],
+      ['#pergunta', 'Entra na pesquisa?', 'Incluir, excluir ou dúvida. Duas pessoas avaliam cada trabalho, sem ver a resposta uma da outra. Se discordarem, a coordenação decide.'],
+      ['.abas-topo [data-aba=desempate]', 'Decidir', 'Aqui ficam as respostas diferentes e as dúvidas. A sua decisão encerra o caso.', 'coordenacao']
+    ],
+    fichas: [
+      ['.opcoes-inicio', 'Escolha o que vai registrar', 'O formulário faz uma pergunta por vez e explica cada campo. Pode parar quando quiser: o rascunho fica salvo neste navegador.'],
+      ['.atalho', 'O caminho mais curto', 'O que passou pela triagem já abre com título, autoria e ano preenchidos. Está em Triagem, em Fichas a preencher.'],
+      ['.pendencias', 'Fichas para corrigir', 'Quando a coordenação devolve uma ficha, ela aparece aqui com o que precisa mudar.']
+    ],
+    painel: [
+      ['#filtros', 'Procure por qualquer palavra', 'A busca olha título, autoria, resumo e DOI. Ao lado, você filtra por tipo, tema, município ou ano.'],
+      ['#situacoes', 'Em que pé está cada um', 'Clique em uma situação para ver só aqueles trabalhos.'],
+      ['#quadro thead', 'Todos os trabalhos', 'Clique no nome de uma coluna para ordenar. Clique em um título para ler o resumo e ver os detalhes.'],
+      ['#abas', 'Gráficos e indicadores', 'Resumem as fichas já preenchidas e acompanham os filtros.'],
+      ['#baixarCsv', 'Leve para o Excel', 'Baixa exatamente o que está na tela, com os filtros aplicados.']
+    ],
+    analises: [
+      ['#figuras', 'Comece por uma pergunta', 'Cada cartão responde a uma: onde, quando, quantos, quais se parecem, quem publica junto e com que palavras.'],
+      ['#conjuntos', 'De quais trabalhos falar', 'Toda a busca, só os que citam Pernambuco ou só os aceitos na triagem. Para o relatório, valem os aceitos.'],
+      ['#fig', 'Mexa na figura', 'Em 3D, arraste para girar. Use os botões + e − para aproximar. Clique em uma parte e a lista de trabalhos acompanha.'],
+      ['#ferr', 'Mude o que ela mostra', 'Troque entre 2D e 3D e escolha pelo que colorir: objetivo, tema, tipo ou período.'],
+      ['.acoes', 'Entenda, ajuste e baixe', 'Como ler explica a figura. Personalizar muda título, cores e nomes. Baixar gera imagem, desenho editável ou planilha.']
+    ]
+  };
+  var CAMINHO = { inicio: ['enviar', 'Enviar'], buscar: ['enviar', 'Enviar'], enviar: ['triagem', 'Triagem'], triagem: ['fichas', 'Fichas'], fichas: ['painel', 'Quadro geral'] };
+
+  function visivel(sel) { if (!sel) return null; var e = document.querySelector(sel); return e && e.getClientRects().length ? e : null; }
+
+  /** completo: a pessoa está fazendo o tour inteiro, de tela em tela. */
+  function tour(tela, url, papel, completo) {
+    if (document.getElementById('tourCartao')) return;
+    lembrar('repositorio.tour.' + tela, 'visto');
+    var passos = (TOUR[tela] || []).filter(function (p) { return (!p[3] || p[3] === papel) && (!p[0] || visivel(p[0])); });
+    if (!passos.length) passos = [['', 'Nada para mostrar agora', 'Esta tela ganha conteúdo conforme o trabalho anda.']];
+    var i = 0, volta = document.activeElement, fundo = document.createElement('div'), foco = document.createElement('div'), cartao = document.createElement('div');
+    fundo.id = 'tourFundo'; foco.id = 'tourFoco'; cartao.id = 'tourCartao'; cartao.setAttribute('role', 'dialog'); cartao.setAttribute('aria-modal', 'true'); cartao.setAttribute('aria-labelledby', 'tourTit');
+    document.body.appendChild(fundo); document.body.appendChild(foco); document.body.appendChild(cartao);
+    function fechar() { [fundo, foco, cartao].forEach(function (e) { e.remove(); }); document.removeEventListener('keydown', tecla, true); window.removeEventListener('resize', posicionar); window.removeEventListener('scroll', posicionar, true); if (volta && volta.focus) volta.focus({ preventScroll: true }); }
+    function posicionar() {
+      var alvo = visivel(passos[i][0]), W = document.documentElement.clientWidth, A = window.innerHeight, cw = cartao.offsetWidth, ch = cartao.offsetHeight;
+      if (!alvo) { foco.style.cssText = 'left:50%;top:50%;width:0;height:0'; cartao.style.left = (W - cw) / 2 + 'px'; cartao.style.top = Math.max(12, (A - ch) / 2) + 'px'; return; }
+      var r = alvo.getBoundingClientRect(), t = Math.max(r.top - 6, 4), b = Math.min(r.bottom + 6, A - 4), e = Math.max(r.left - 6, 4), d = Math.min(r.right + 6, W - 4);
+      foco.style.cssText = 'left:' + e + 'px;top:' + t + 'px;width:' + (d - e) + 'px;height:' + Math.max(b - t, 0) + 'px';
+      var topo = b + 14 + ch < A ? b + 14 : t - ch - 14 > 0 ? t - ch - 14 : A - ch - 12;
+      cartao.style.top = topo + 'px'; cartao.style.left = Math.min(Math.max(e, 12), W - cw - 12) + 'px';
+    }
+    function mostrar() {
+      var p = passos[i], ult = i === passos.length - 1, prox = completo && ult && (tela === 'inicio' && papel === 'coordenacao' ? ['buscar', 'Buscar'] : CAMINHO[tela]), alvo = visivel(p[0]);
+      cartao.innerHTML = '<p class="conta"></p><h2 id="tourTit"></h2><p class="txt"></p><div class="pe"><button type="button" class="fechar"></button><span></span></div>';
+      cartao.querySelector('.conta').textContent = passos.length > 1 ? (i + 1) + ' de ' + passos.length : '';
+      cartao.querySelector('h2').textContent = p[1]; cartao.querySelector('.txt').textContent = p[2];
+      var pe = cartao.querySelector('.pe span'), sai = cartao.querySelector('.fechar');
+      sai.textContent = ult && !prox ? 'Rever' : 'Sair do tour'; sai.addEventListener('click', function () { if (ult && !prox) { i = 0; mostrar(); } else fechar(); });
+      if (i) { var v = document.createElement('button'); v.type = 'button'; v.textContent = 'Voltar'; v.style.marginRight = '8px'; v.addEventListener('click', function () { i--; mostrar(); }); pe.appendChild(v); }
+      var s = document.createElement(prox ? 'a' : 'button'); s.className = 'seguir';
+      if (prox) { s.href = url + '?p=' + prox[0] + '&tour=1'; s.target = '_top'; s.textContent = 'Ir para ' + prox[1]; }
+      else { s.type = 'button'; s.textContent = ult ? 'Entendi' : 'Continuar'; s.addEventListener('click', function () { if (ult) fechar(); else { i++; mostrar(); } }); }
+      pe.appendChild(s);
+      if (alvo) { var r = alvo.getBoundingClientRect(); if (r.top < 0 || r.top > window.innerHeight * .6) alvo.scrollIntoView({ block: r.height > window.innerHeight * .5 ? 'start' : 'center' }); }
+      posicionar(); s.focus({ preventScroll: true });
+    }
+    function tecla(e) {
+      if (e.key === 'Escape') { e.preventDefault(); fechar(); }
+      else if (e.key === 'ArrowRight' && i < passos.length - 1) { i++; mostrar(); } else if (e.key === 'ArrowLeft' && i) { i--; mostrar(); }
+      else if (e.key === 'Tab') { var f = cartao.querySelectorAll('button,a'), a = document.activeElement; if (e.shiftKey && a === f[0]) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && a === f[f.length - 1]) { e.preventDefault(); f[0].focus(); } }
+    }
+    document.addEventListener('keydown', tecla, true); window.addEventListener('resize', posicionar); window.addEventListener('scroll', posicionar, true);
+    mostrar();
+  }
+</script>
+
+  <style>
+    main.larga { max-width: none; padding: 0; } a.btn { text-decoration: none; display: inline-flex; gap: 8px; align-items: center; justify-content: center; color: inherit; } a.btn.pri { color: var(--pri-ink); } button.btn { display: inline-flex; gap: 8px; align-items: center; justify-content: center; }
+    .faixa { padding: 60px 24px; } .faixa > div { max-width: 1140px; margin: 0 auto; } .clara { background: var(--card); } .faixa h2 { font-size: clamp(26px, 3vw, 34px); margin-bottom: 8px; } .faixa .sob { color: var(--ink-2); font-size: 18px; max-width: 62ch; margin: 0 0 26px; }
+    .bola { width: 52px; height: 52px; border-radius: 15px; background: var(--pri-soft); color: var(--pri); display: grid; place-items: center; flex: none; }
+    .abertura { background: #0f6b6b; color: #fff; padding: 58px 24px 66px; } .abertura > div { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 60px; align-items: center; }
+    .abertura h1 { font-size: clamp(32px, 4.2vw, 50px); line-height: 1.07; font-weight: 700; margin: 0 0 18px; } .abertura .orgao { margin: 0 0 14px; opacity: .92; } .abertura .resumo { font-size: 20px; line-height: 1.45; max-width: 32em; margin: 0 0 26px; } .abertura .btn { background: transparent; border-color: #ffffff88; color: #fff; } .abertura .btn.pri { background: #fff; border-color: #fff; color: #0f6b6b; } .abertura .linha2 { gap: 12px; }
+    .cena { position: relative; height: 408px; } .cena > div { position: absolute; background: #fff; color: #17302f; border-radius: 16px; padding: 16px 18px; box-shadow: 0 14px 40px rgba(4, 32, 32, .34); font-size: 15px; line-height: 1.35; } .cena b { display: block; font-size: 16px; } .cena small { color: #4f6463; font-size: 14px; } .cena svg { display: block; } .cena .ic { color: #0f6b6b; float: left; margin: 2px 12px 0 0; } .cena .c1 { left: 0; top: 0; width: 68%; } .cena .c2 { right: 0; top: 92px; width: 62%; } .cena .c3 { left: 5%; bottom: 0; width: 74%; }
+    .falsos { display: flex; gap: 7px; margin-top: 10px; } .falsos span { border: 1.5px solid #d5e0de; border-radius: 9px; padding: 5px 11px; font-weight: 600; font-size: 14px; display: inline-flex; gap: 5px; align-items: center; } .falsos .sel { background: #0f6b6b; border-color: #0f6b6b; color: #fff; }
+    .tres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } .quatro { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; } .caixa { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px; } .clara .caixa { background: var(--bg); border-color: transparent; } .caixa b { display: block; font-size: 20px; line-height: 1.2; margin: 14px 0 6px; } .caixa p { margin: 0; color: var(--ink-2); } .quatro .caixa b { font-size: 18px; margin-bottom: 0; } .quatro .bola { color: #fff; }
+    #trilho { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); position: relative; margin: 0 0 18px; } #trilho::before { content: ""; position: absolute; left: 10%; right: 10%; top: 31px; height: 3px; background: var(--pri-line); } #trilho button { background: none; border: 0; cursor: pointer; display: grid; justify-items: center; text-align: center; gap: 3px; padding: 0 6px; position: relative; } #trilho .bola { width: 64px; height: 64px; border-radius: 50%; background: var(--card); border: 3px solid var(--pri-line); margin-bottom: 6px; } #trilho button:hover .bola { border-color: var(--pri); } #trilho [aria-selected=true] .bola { background: var(--pri); border-color: var(--pri); color: var(--pri-ink); } #trilho b { font-size: 19px; } #trilho small { color: var(--ink-2); font-size: 15px; line-height: 1.3; }
+    #passo { background: var(--pri-soft); border-radius: 20px; padding: 28px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 36px; align-items: center; min-height: 300px; } #passo h3 { font-size: 25px; margin: 0 0 8px; line-height: 1.2; } #passo p { margin: 0 0 12px; } #passo .fato { display: flex; gap: 11px; align-items: start; margin: 0 0 9px; } #passo .fato svg { color: var(--pri); margin-top: 2px; } #passo .exemplo { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; } .exemplo .et { font-size: 14px; color: var(--ink-2); margin-bottom: 8px; } .exemplo .campo { border-top: 1px solid var(--line); padding: 7px 0; display: flex; gap: 10px; justify-content: space-between; } .exemplo .campo span:first-child { color: var(--ink-2); } .exemplo .btn { min-height: 40px; padding: 7px 13px; font-size: 15px; cursor: default; }
+    #passo .falsos span { border-color: var(--line); } #passo .falsos .sel { border-color: #0f6b6b; } .andar { display: flex; gap: 10px; margin-top: 18px; }
+    .papel ul { list-style: none; padding: 0; margin: 14px 0 0; } .papel li { display: flex; gap: 11px; padding: 7px 0; } .papel li svg { color: var(--pri); margin-top: 3px; } .papel .tit { display: flex; gap: 14px; align-items: center; } .papel .tit b { margin: 0; } .papel .tit small { color: var(--ink-2); font-size: 16px; } .dois { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .rodape { padding: 32px 24px 40px; } .rodape > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 40px; } .rodape p { margin: 0; display: flex; gap: 13px; font-size: 16px; } .rodape svg { color: var(--pri); margin-top: 2px; }
+    #dEntrar { border: 0; border-radius: 20px; padding: 0; width: min(430px, calc(100vw - 28px)); background: var(--card); color: var(--ink); } #dEntrar::backdrop { background: rgba(6, 30, 30, .6); } .entrar { padding: 28px; } .entrar h2 { font-size: 26px; margin-bottom: 14px; } .entrar label { font-weight: 600; display: block; margin-bottom: 6px; } .entrar > .btn { width: 100%; margin-top: 12px; } .entrar .ver { display: flex; gap: 8px; align-items: center; font-weight: 500; font-size: 15px; margin: 10px 0 0; } .entrar .ver input { width: 18px; height: 18px; accent-color: var(--pri); } .entrar .ajuda { margin: 14px 0 0; font-size: 15px; } .entrar .fechar { float: right; border: 0; background: none; cursor: pointer; padding: 6px; margin: -6px -6px 0 0; color: var(--ink-2); }
+
+    .ola { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; justify-content: space-between; margin: 6px 0 20px; } .ola p { margin: 0; color: var(--ink-2); }
+    #proximo { background: #0f6b6b; color: #fff; border-radius: 20px; padding: 26px 28px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 22px; align-items: center; margin-bottom: 30px; } #proximo .bola { width: 68px; height: 68px; background: #ffffff22; color: #fff; } #proximo small { font-size: 16px; opacity: .92; } #proximo b { display: block; font-size: 27px; line-height: 1.2; margin: 1px 0 3px; } #proximo .btn { background: #fff; border-color: #fff; color: #0f6b6b; font-size: 18px; padding: 13px 24px; }
+    #tarefas { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 14px 0 34px; } #tarefas > div { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 16px 14px; display: flex; flex-direction: column; position: relative; } #tarefas > div + div::before { content: ""; position: absolute; left: -13px; top: 42px; width: 13px; height: 3px; background: var(--pri-line); } #tarefas .bola { border-radius: 50%; margin-bottom: 10px; } #tarefas b.n { font-size: 20px; line-height: 1.2; } #tarefas .quem { color: var(--ink-2); font-size: 14.5px; line-height: 1.3; margin: 2px 0 10px; } #tarefas a.it { display: flex; gap: 9px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); text-decoration: none; color: var(--ink); line-height: 1.25; font-size: 16px; min-height: 46px; } #tarefas a.it:hover span { text-decoration: underline; } #tarefas a.it strong { font-size: 22px; color: var(--pri); min-width: 26px; line-height: 1; } #tarefas a.it svg { color: var(--pri); } #tarefas .nada { color: var(--ink-2); font-size: 15px; line-height: 1.35; border-top: 1px solid var(--line); padding-top: 9px; }
+    @media (max-width: 980px) { .abertura > div, #passo { grid-template-columns: minmax(0, 1fr); gap: 34px; } .tres { grid-template-columns: minmax(0, 1fr); } .quatro { grid-template-columns: repeat(2, minmax(0, 1fr)); } #tarefas { grid-template-columns: minmax(0, 1fr); gap: 10px; } #tarefas > div { display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 14px; } #tarefas > div > :not(.bola) { grid-column: 2; } #tarefas .bola { grid-row: 1 / 3; margin: 0; } #tarefas > div + div::before { left: 41px; top: -11px; width: 3px; height: 11px; } }
+    @media (max-width: 700px) { .faixa { padding: 40px 18px; } .abertura { padding: 34px 18px 42px; } .abertura .resumo { font-size: 18px; } .cena { height: 400px; } .cena .c1, .cena .c2, .cena .c3 { width: 84%; } .cena .c3 { left: 0; } .dois, .rodape > div { grid-template-columns: minmax(0, 1fr); } #trilho .bola { width: 46px; height: 46px; } #trilho::before { top: 22px; } #trilho button { padding: 0 1px; align-content: start; } #trilho b { font-size: 14px; } #trilho small { display: none; } #passo { padding: 20px 16px; } #proximo { grid-template-columns: auto minmax(0, 1fr); padding: 20px 18px; gap: 14px; } #proximo .bola { width: 50px; height: 50px; } #proximo b { font-size: 22px; } #proximo .btn { grid-column: 1 / -1; } .quatro .caixa { padding: 15px; } .quatro .caixa b { font-size: 16px; } }
+    .pessoa { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); } .pessoa > div:first-child { flex: 1 1 200px; } .pessoa small { display: block; color: var(--ink-2); font-size: 15px; } .pessoa.fora b { color: var(--ink-2); font-weight: 500; }
+    .nova { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 220px) auto; gap: 12px; align-items: end; margin: 14px 0 18px; } .nova label { font-weight: 600; display: block; margin-bottom: 4px; }
+    .convite-chave { background: var(--pri-soft); border-radius: 12px; padding: 18px; margin: 0 0 18px; } .convite-chave textarea { min-height: 150px; margin: 10px 0; }
+    @media (max-width: 640px) { .nova { grid-template-columns: minmax(0, 1fr); } }
+  </style>
+</head>
+<body>
+  <header class="topo"><div class="in">
+    <span class="marca">Repositório da pesquisa</span>
+    <nav id="menuGeral" aria-label="Telas"></nav>
+    <span class="esp"></span>
+  </div></header>
+  <main id="tela"><div class="carregando">Carregando…</div></main>
+
+<script>
+{
+  'use strict';
+  var CHAVE_LS = 'repositorio.chave', chave = lembrar(CHAVE_LS) || '', D = null, tela = document.getElementById('tela');
+  function h(tag, a, filhos) {
+    var e = document.createElement(tag);
+    Object.keys(a || {}).forEach(function (k) {
+      var v = a[k]; if (v === null || v === undefined || v === false) return;
+      if (k === 'texto') e.textContent = v; else if (k === 'classe') e.className = v; else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), v); else e.setAttribute(k, v === true ? '' : v);
+    });
+    (filhos || []).forEach(function (f) { if (f) e.appendChild(typeof f === 'string' ? document.createTextNode(f) : f); });
+    return e;
+  }
+  function chamar(fn, args, ok, falha) {
+    var r = google.script.run.withSuccessHandler(ok).withFailureHandler(function (e) { falha(String(e && e.message || e).replace(/^(Error|Exception): /, '')); });
+    r[fn].apply(r, args);
+  }
+
+  // ------------------------------------------------------------ apresentação e entrada
+  function ic(n, t) { var e = document.createElement('span'); e.style.display = 'contents'; e.innerHTML = icone(n, t || 20); return e; }
+  function figurinha() { var e = document.createElement('div'); e.style.marginTop = '10px'; e.innerHTML = '<svg viewBox="0 0 260 92" width="100%" aria-hidden="true"><path d="M0 86H120" stroke="#b5cfcb" stroke-width="2"/><g fill="#0f6b6b"><rect x="6" y="58" width="16" height="28" rx="2"/><rect x="29" y="44" width="16" height="42" rx="2"/><rect x="52" y="52" width="16" height="34" rx="2"/><rect x="75" y="26" width="16" height="60" rx="2"/></g><rect x="98" y="12" width="16" height="74" rx="2" fill="#e0912f"/><g stroke="#8da09e" stroke-width="1.6" fill="none"><path d="M160 30L196 50L236 24M196 50L172 76L160 30M196 50L230 72L236 24"/></g><circle cx="160" cy="30" r="8" fill="#1d5fbf"/><circle cx="196" cy="50" r="12" fill="#e0912f"/><circle cx="236" cy="24" r="8" fill="#a8326e"/><circle cx="172" cy="76" r="7" fill="#12a08a"/><circle cx="230" cy="72" r="9" fill="#12a08a"/></svg>'; return e; }
+  function campoEx(a, b) { return h('div', { classe: 'campo' }, [h('span', { texto: a }), h('b', { texto: b })]); }
+  function falsos(l, sel) { return h('div', { classe: 'falsos' }, l.map(function (x) { return h('span', { classe: x === sel ? 'sel' : null }, [x === sel ? ic('sim', 15) : null, x]); })); }
+  var PASSOS = [
+    { titulo: 'O documento chega', texto: 'Ele vem de uma busca nas bases científicas ou de um arquivo que alguém envia.', ferramenta: 'busca nas bases, lê os arquivos, sugere título, ano e tema, e avisa se já existe um igual.', exemplo: function () { return [h('b', { texto: 'A rede de proteção no Agreste' }), campoEx('Tipo', 'Artigo'), campoEx('Ano', '2021'), campoEx('Já existe?', 'Não')]; } },
+    { titulo: 'A equipe decide se ele entra', texto: 'Duas pessoas leem o título e o resumo. Uma não vê a resposta da outra. Leis e documentos oficiais pulam esta etapa, porque quem envia já confirma.', ferramenta: 'mostra um estudo por vez e junta as duas respostas.', exemplo: function () { return [h('p', { texto: 'Primeira pessoa' }), falsos(['Incluir', 'Excluir', 'Dúvida'], 'Incluir'), h('p', { style: 'margin-top:14px', texto: 'Segunda pessoa' }), falsos(['Incluir', 'Excluir', 'Dúvida'], 'Incluir')]; } },
+    { titulo: 'O que foi aceito ganha uma ficha', texto: 'A ficha guarda o resumo, os trechos importantes com a página e os números.', ferramenta: 'faz uma pergunta por vez, já preenche o que sabe e monta a referência na ABNT.', exemplo: function () { return [campoEx('Objetivo', 'Enfrentamento'), campoEx('Lugar', 'Caruaru'), campoEx('Trecho', 'página 12'), campoEx('Referência', 'pronta')]; } },
+    { titulo: 'A coordenação confere', texto: 'Quando as duas respostas são diferentes, a coordenação decide. Ela também lê as fichas prontas e devolve o que precisa de ajuste.', ferramenta: 'separa o que está esperando e avisa a pessoa quando a ficha volta.', exemplo: function () { return [h('b', { texto: 'A ficha está correta?' }), falsos(['Aprovar', 'Pedir ajuste'], 'Aprovar')]; } },
+    { titulo: 'O conjunto aparece', texto: 'O estudo entra no quadro geral, que tem busca e filtros, e passa a contar nos gráficos, mapas e redes.', ferramenta: 'refaz as contas sozinha e deixa baixar figuras e tabelas para o relatório.', exemplo: function () { return [figurinha()]; } }
+  ];
+  function telaEntrada(msg) {
+    document.body.classList.add('publica');
+    var menu = document.getElementById('menuGeral'), conta = document.getElementById('conta'); menu.textContent = ''; if (conta) conta.remove();
+    tela.className = 'larga'; tela.textContent = '';
+    var campo = h('input', { type: 'password', id: 'campoChave', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', placeholder: 'XXXX-XXXX-XXXX' }), erro = h('div', { role: 'alert' });
+    var bt = h('button', { type: 'submit', classe: 'btn pri', texto: 'Entrar' });
+    var ver = h('input', { type: 'checkbox', id: 'verChave' }); ver.addEventListener('change', function () { campo.type = ver.checked ? 'text' : 'password'; });
+    var avisar = function (m) { erro.textContent = ''; if (m) erro.appendChild(h('div', { classe: 'msg erro', style: 'margin:12px 0 0', texto: m })); };
+    var dlg = h('dialog', { id: 'dEntrar', 'aria-label': 'Entrar' }), abrir = function () { if (!dlg.open) dlg.showModal(); campo.focus(); };
+    var form = h('form', { classe: 'entrar', id: 'entrar' }, [h('button', { type: 'button', classe: 'fechar', 'aria-label': 'Fechar', onclick: function () { dlg.close(); } }, [ic('nao', 22)]), h('h2', { texto: 'Entrar' }), h('label', { 'for': 'campoChave', texto: 'Sua chave de acesso' }), campo,
+      h('label', { classe: 'ver', 'for': 'verChave' }, [ver, 'Mostrar a chave']), erro, bt, h('p', { classe: 'ajuda', texto: 'Não tem uma chave ou perdeu a sua? Peça à coordenação da pesquisa.' })]);
+    form.appendChild(h('div', { classe: 'msg aviso', style: 'margin:16px 0 0', id: 'chavesTeste' }, [h('div', { texto: 'Para testar, escolha uma chave e clique em Entrar:' }), h('div', { classe: 'linha2', style: 'margin-top:8px' }, [['Coordenação', 'COOR-DENA-2026'], ['Bolsista', 'BOLS-ISTA-2026']].map(function (x) { return h('button', { type: 'button', classe: 'btn', style: 'width:auto;margin:0;padding:8px 14px;min-height:42px;background:#fff;color:#17302f', texto: x[0], onclick: function () { campo.value = x[1]; bt.focus(); } }); }))]));
+    form.addEventListener('submit', function (e) {
+      e.preventDefault(); var c = campo.value.trim().toUpperCase(); if (!c) { avisar('Digite a chave que a coordenação enviou a você.'); campo.focus(); return; }
+      avisar(''); bt.disabled = true; bt.textContent = 'Entrando…';
+      chamar('getInicio', [c], function (d) { chave = c; lembrar(CHAVE_LS, c); lembrar('repositorio.coletor', d.eu.codigo || null); D = d; telaPessoal(); window.scrollTo(0, 0); }, function (m) {
+        bt.disabled = false; bt.textContent = 'Entrar'; avisar(m.indexOf('CHAVE_INVALIDA') !== -1 ? 'Esta chave não abriu. Confira se digitou tudo, com os três blocos de quatro caracteres.' : m); campo.focus(); });
+    });
+    dlg.appendChild(form);
+    var bEntrar = function (id) { return h('button', { type: 'button', classe: 'btn pri', id: id, onclick: abrir }, [ic('cadeado'), 'Entrar']); };
+    document.querySelector('header.topo .esp').after(h('div', { id: 'conta' }, [h('button', { type: 'button', texto: 'Entrar', onclick: abrir })]));
+    tela.appendChild(dlg);
+    tela.appendChild(h('section', { classe: 'faixa abertura' }, [h('div', {}, [h('div', {}, [
+      h('p', { classe: 'orgao', texto: 'Departamento de Serviço Social da UFPE' }),
+      h('h1', { texto: 'Violência sexual contra crianças e adolescentes em Pernambuco' }),
+      h('p', { classe: 'resumo', texto: 'Este é o repositório da pesquisa. Ele reúne leis, documentos e estudos sobre o assunto, organiza tudo em fichas e mostra o conjunto em mapas, redes e gráficos.' }),
+      h('div', { classe: 'linha2' }, [bEntrar('abrirEntrar'), h('button', { type: 'button', classe: 'btn', onclick: function () { document.getElementById('caminho').scrollIntoView({ behavior: 'smooth' }); } }, ['Ver como funciona'])])]),
+      h('div', { classe: 'cena', 'aria-hidden': 'true' }, [
+        h('div', { classe: 'c1' }, [h('span', { classe: 'ic' }, [ic('livro', 30)]), h('b', { texto: 'Chega um estudo' }), h('small', { texto: 'A rede de proteção no Agreste, 2021 (exemplo)' })]),
+        h('div', { classe: 'c2' }, [h('b', { texto: 'Entra na pesquisa?' }), h('div', { classe: 'falsos' }, [h('span', { classe: 'sel' }, [ic('sim', 15), 'Sim']), h('span', { texto: 'Não' }), h('span', { texto: 'Dúvida' })])]),
+        h('div', { classe: 'c3' }, [h('b', { texto: 'E passa a fazer parte do conjunto' }), figurinha()])])])]));
+    tela.appendChild(h('section', { classe: 'faixa clara' }, [h('div', {}, [h('h2', { texto: 'Para que serve' }), h('p', { classe: 'sob', texto: 'O que se sabe sobre o assunto está espalhado em bases científicas, sites do governo e arquivos. Aqui fica junto e organizado.' }),
+      h('div', { classe: 'tres' }, [['enviar', 'Reunir', 'Leis, planos, relatórios, artigos, teses e dissertações em um só lugar.'], ['ficha', 'Organizar', 'Cada fonte aceita ganha uma ficha com as mesmas perguntas. Assim dá para comparar.'], ['analise', 'Enxergar o conjunto', 'Quais temas, lugares e anos já foram estudados, e o que ainda falta estudar.']].map(function (x) { return h('div', { classe: 'caixa' }, [h('div', { classe: 'bola' }, [ic(x[0], 27)]), h('b', { texto: x[1] }), h('p', { texto: x[2] })]); }))])]));
+    var trilho = h('div', { id: 'trilho', role: 'tablist', 'aria-label': 'As cinco etapas' }), passo = h('div', { id: 'passo', role: 'tabpanel', 'aria-live': 'polite' });
+    tela.appendChild(h('section', { classe: 'faixa', id: 'caminho' }, [h('div', {}, [h('h2', { texto: 'O caminho de cada documento' }), h('p', { classe: 'sob', texto: 'São cinco etapas, sempre nesta ordem. Clique em cada uma para acompanhar um estudo de exemplo.' }), trilho, passo])]));
+    ETAPAS.forEach(function (t, k) { trilho.appendChild(h('button', { type: 'button', role: 'tab', onclick: function () { verPasso(k); } }, [h('span', { classe: 'bola' }, [ic(t.ic, 28)]), h('b', { texto: (k + 1) + '. ' + t.nome }), h('small', { texto: t.quem })])); });
+    trilho.addEventListener('keydown', function (e) { var k = Array.from(trilho.children).indexOf(document.activeElement), n = e.key === 'ArrowRight' ? k + 1 : e.key === 'ArrowLeft' ? k - 1 : -1; if (n >= 0 && n < 5) { verPasso(n); trilho.children[n].focus(); } });
+    function verPasso(k) {
+      var t = ETAPAS[k], x = PASSOS[k]; Array.from(trilho.children).forEach(function (b, i) { b.setAttribute('aria-selected', String(i === k)); b.tabIndex = i === k ? 0 : -1; }); passo.textContent = '';
+      passo.appendChild(h('div', {}, [h('h3', { texto: x.titulo }), h('p', { texto: x.texto }), h('div', { classe: 'fato' }, [ic('pessoas', 21), h('span', {}, [h('b', { texto: 'Quem faz: ' }), t.quem.charAt(0).toLowerCase() + t.quem.slice(1) + '.'])]), h('div', { classe: 'fato' }, [ic('ajustes', 21), h('span', {}, [h('b', { texto: 'O que a ferramenta faz: ' }), x.ferramenta])]),
+        h('div', { classe: 'andar' }, [k ? h('button', { type: 'button', classe: 'btn', texto: 'Anterior', onclick: function () { verPasso(k - 1); } }) : null, k < 4 ? h('button', { type: 'button', classe: 'btn pri', id: 'proxPasso', onclick: function () { verPasso(k + 1); document.getElementById(k < 3 ? 'proxPasso' : 'fimPasso').focus({ preventScroll: true }); } }, ['Próxima etapa', ic('seta', 18)]) : h('button', { type: 'button', classe: 'btn pri', id: 'fimPasso', onclick: abrir }, [ic('cadeado'), 'Entrar'])])]));
+      passo.appendChild(h('div', { classe: 'exemplo', 'aria-label': 'Exemplo' }, [h('div', { classe: 'et', texto: 'Exemplo inventado' })].concat(x.exemplo())));
+    }
+    verPasso(0);
+    tela.appendChild(h('section', { classe: 'faixa clara' }, [h('div', {}, [h('h2', { texto: 'Quem faz o quê' }), h('p', { classe: 'sob', texto: 'Cada pessoa tem a própria chave. Ao entrar, a tela inicial mostra o próximo passo dela.' }), h('div', { classe: 'dois' }, [
+      ['pessoa', 'Bolsista', 'Lê e registra', ['Envia documentos', 'Avalia se cada estudo entra na pesquisa', 'Preenche as fichas do que foi aceito']], ['pessoas', 'Coordenação', 'Decide e confere', ['Busca estudos nas bases científicas', 'Resolve dúvidas e respostas diferentes', 'Confere as fichas prontas', 'Cria e desliga os acessos', 'Consulta as análises']]].map(function (x) {
+        return h('div', { classe: 'caixa papel' }, [h('div', { classe: 'tit' }, [h('div', { classe: 'bola' }, [ic(x[0], 27)]), h('div', {}, [h('b', { texto: x[1] }), h('small', { texto: x[2] })])]), h('ul', {}, x[3].map(function (y) { return h('li', {}, [ic('sim', 19), y]); }))]); }))])]));
+    tela.appendChild(h('section', { classe: 'faixa' }, [h('div', {}, [h('h2', { texto: 'O que a pesquisa quer entender' }), h('p', { classe: 'sob', texto: 'São quatro objetivos. As cores são as mesmas nos gráficos e mapas.' }),
+      h('div', { classe: 'quatro' }, [['#a8326e', 'alerta', 'As expressões da violência sexual'], ['#1d5fbf', 'pessoas', 'O perfil das vítimas'], ['#b26a14', 'busca', 'As motivações dos agressores'], ['#0c7f6e', 'revisar', 'Os caminhos de enfrentamento']].map(function (x) { return h('div', { classe: 'caixa' }, [h('div', { classe: 'bola', style: 'background:' + x[0] }, [ic(x[1], 27)]), h('b', { texto: x[2] })]); }))])]));
+    tela.appendChild(h('footer', { classe: 'faixa clara rodape' }, [h('div', {}, [h('p', {}, [ic('cadeado', 24), h('span', { texto: 'Regra do repositório: não guardar nada que identifique vítimas, famílias ou supostos agressores.' })]),
+      h('p', {}, [ic('alerta', 24), h('span', { texto: 'Para denunciar uma violência ou pedir ajuda, ligue para o Disque 100. É gratuito, sigiloso e funciona todos os dias, a qualquer hora.' })])])]));
+    if (msg) abrir();
+    if (msg) avisar(msg);
+  }
+
+  // ------------------------------------------------------------ página de quem entrou
+  function ir(p, extra) { return D.urlApp + '?p=' + p + (extra || ''); }
+  function telaPessoal() {
+    var eu = D.eu, coord = eu.papel === 'coordenacao'; menuGeral('inicio', D.urlApp, eu.papel, eu);
+    tela.className = ''; tela.textContent = '';
+    tela.appendChild(h('div', { classe: 'ola' }, [h('div', {}, [h('h1', { texto: eu.nome ? 'Olá, ' + eu.nome.split(' ')[0] : 'Olá' }),
+      h('p', { texto: (coord ? 'Você entrou como coordenação' : 'Você entrou como bolsista') + (eu.codigo ? '. Seu código é ' + eu.codigo + '.' : ', com a chave geral.') })]),
+      h('button', { type: 'button', classe: 'btn', id: 'fazerTour', onclick: function () { tour('inicio', D.urlApp, eu.papel, true); } }, [ic('tocar', 18), 'Fazer o tour guiado'])]));
+
+    var ts = [];
+    if (coord) ts.push([D.decidir, 'decidir', 'itens para decidir', 'item para decidir', 'Há respostas diferentes, dúvidas ou temas em aberto.', 'Decidir agora', ir('triagem', '&aba=desempate'), 'revisar'], [D.revisar, 'conferir', 'fichas para conferir', 'ficha para conferir', 'Estão prontas e esperam a sua leitura.', 'Ver as fichas', ir('painel', '&situacao=revisar'), 'revisar']);
+    ts.push([D.corrigir, 'corrigir', 'fichas para corrigir', 'ficha para corrigir', coord ? 'Foram devolvidas aos bolsistas.' : 'A coordenação pediu um ajuste.', 'Abrir', ir('fichas'), 'ficha'], [D.avaliar, 'avaliar', 'estudos para avaliar', 'estudo para avaliar', (D.treino ? 'É o treino da equipe. ' : '') + 'Leia o título e o resumo e diga se entra na pesquisa.', 'Começar a avaliar', ir('triagem'), 'triar'],
+      [D.preencher, 'preencher', 'fichas para preencher', 'ficha para preencher', 'Já foram aceitos e esperam a ficha.', 'Preencher', ir('triagem', '&aba=fichas'), 'ficha'], [D.incompletas, 'terminar', 'fichas para terminar', 'ficha para terminar', 'Ficaram marcadas como incompletas.', 'Continuar', ir('fichas'), 'ficha']);
+    var fila = ts.filter(function (t) { return t[0]; }), p1 = fila[0] || [0, '', '', '', 'Nada espera por você agora. Que tal enviar um documento?', 'Enviar documento', ir('enviar'), 'enviar'];
+    document.body.classList.remove('publica');
+    tela.appendChild(h('section', { id: 'proximo' }, [h('div', { classe: 'bola' }, [ic(p1[7], 34)]), h('div', {}, [h('small', { texto: 'Seu próximo passo' }), h('b', { texto: p1[0] ? p1[0] + ' ' + p1[p1[0] === 1 ? 3 : 2] : 'Tudo em dia' }), h('span', { texto: p1[4] })]), h('a', { classe: 'btn', href: p1[6], target: '_top' }, [p1[5], ic('seta', 20)])]));
+    var item = function (q) { var t = ts.filter(function (x) { return x[1] === q; })[0]; return t && t[0] ? h('a', { classe: 'it', href: t[6], target: '_top' }, [h('strong', { texto: String(t[0]) }), h('span', { texto: { decidir: 'para decidir', conferir: 'para conferir', corrigir: 'para corrigir', avaliar: 'para avaliar', preencher: 'para preencher', terminar: 'para terminar' }[q] })]) : null; }, elo = function (n, i, t) { return h('a', { classe: 'it', href: ir(n), target: '_top' }, [ic(i, 20), h('span', { texto: t })]); };
+    var cols = [[coord ? elo('buscar', 'busca', 'Buscar nas bases') : null, elo('enviar', 'enviar', 'Enviar documento')], [item('avaliar')], [item('corrigir'), item('preencher'), item('terminar')], coord ? [item('decidir'), item('conferir')] : [], [elo('painel', 'quadro', 'Quadro geral'), coord ? elo('analises', 'analise', 'Análises') : null]];
+    tela.appendChild(h('h2', { texto: 'O caminho de cada documento' })); tela.appendChild(h('p', { classe: 'lead', style: 'margin:0', texto: 'O número mostra quantos itens esperam em cada etapa. São ' + D.total + ' no repositório.' }));
+    tela.appendChild(h('section', { id: 'tarefas' }, ETAPAS.map(function (t, k) { var l = cols[k].filter(Boolean); return h('div', {}, [h('div', { classe: 'bola' }, [ic(t.ic, 26)]), h('b', { classe: 'n', texto: (k + 1) + '. ' + t.nome }), h('div', { classe: 'quem', texto: t.quem })].concat(l.length ? l : [h('div', { classe: 'nada', texto: k === 3 && !coord ? 'A coordenação cuida desta etapa.' : 'Nada esperando.' })])); })));
+    if (coord) { var p = h('section', { classe: 'cartao', id: 'pessoas' }); tela.appendChild(p); pintarPessoas(p); }
+  }
+
+  // ------------------------------------------------------------ pessoas e acessos
+  function pintarPessoas(p, r, erro) {
+    var novo = { papel: 'bolsista' }; p.textContent = '';
+    p.appendChild(h('h2', { texto: 'Pessoas e acessos' }));
+    p.appendChild(h('p', { classe: 'lead', style: 'margin-bottom:12px', texto: 'Cada pessoa entra com a própria chave. Assim o repositório sabe quem fez o quê, e você pode desligar um acesso sem mexer nos outros.' }));
+    if (erro) p.appendChild(h('div', { classe: 'msg erro', role: 'alert', texto: erro.replace('Corrija antes de enviar:\n', '') }));
+    if (r && r.chave) {
+      var t = h('textarea', { readonly: true, 'aria-label': 'Mensagem com a chave' }); t.value = 'Olá, ' + r.nome.split(' ')[0] + '! Este é o seu acesso ao repositório da pesquisa.\n\nEndereço: ' + r.url + '\nSua chave: ' + r.chave + '\n\nA chave é só sua. Não passe para outra pessoa.';
+      var cp = h('button', { type: 'button', classe: 'btn pri', texto: 'Copiar a mensagem', onclick: function () { t.select(); var sim = function () { cp.textContent = 'Copiada'; }, nao = function () { cp.textContent = 'Selecionada: use Ctrl+C'; }; if (navigator.clipboard) navigator.clipboard.writeText(t.value).then(sim, nao); else nao(); } });
+      p.appendChild(h('div', { classe: 'convite-chave', id: 'chaveNova' }, [h('b', { texto: 'Acesso de ' + r.nome + ' criado. Copie e envie agora.' }), h('div', { texto: 'Por segurança, a chave não fica guardada e não aparece de novo. Se ela se perder, você troca por outra.' }), t, cp]));
+    }
+    var nome = h('input', { type: 'text', id: 'nomeNovo', autocomplete: 'off' }), papel = h('select', { id: 'papelNovo' }, [h('option', { value: 'bolsista', texto: 'Bolsista' }), h('option', { value: 'coordenacao', texto: 'Coordenação' })]);
+    var agir = function (fn, args, b) { b.disabled = true; chamar(fn, [chave].concat(args), function (x) { D.equipe = x.equipe; pintarPessoas(p, x); var c = document.getElementById('chaveNova'); if (c) c.scrollIntoView({ block: 'center' }); }, function (m) { pintarPessoas(p, null, m); }); };
+    var f = h('form', { classe: 'nova' }, [h('div', {}, [h('label', { 'for': 'nomeNovo', texto: 'Nome da pessoa' }), nome]), h('div', {}, [h('label', { 'for': 'papelNovo', texto: 'O que ela faz' }), papel]), h('button', { type: 'submit', classe: 'btn pri', texto: 'Criar acesso' })]);
+    f.addEventListener('submit', function (e) { e.preventDefault(); agir('criarPessoa', [{ nome: nome.value, papel: papel.value }], f.querySelector('button')); });
+    p.appendChild(f);
+    if (!D.equipe.length) p.appendChild(h('p', { classe: 'ajuda', style: 'font-size:16px', texto: 'Ninguém tem chave própria ainda. Comece por você: crie o seu acesso como coordenação.' }));
+    D.equipe.forEach(function (e) {
+      var acoes = h('div', { classe: 'linha2' }), confirmar = function (texto, acao) {
+        acoes.textContent = ''; acoes.appendChild(h('span', { texto: texto }));
+        var s = h('button', { type: 'button', classe: 'btn', texto: 'Sim', onclick: function () { agir('mudarPessoa', [e.codigo, acao], s); } }); acoes.appendChild(s); acoes.appendChild(h('button', { type: 'button', classe: 'btn link', texto: 'Cancelar', onclick: function () { pintarPessoas(p); } })); s.focus(); };
+      if (e.ativo) {
+        acoes.appendChild(h('button', { type: 'button', classe: 'btn link', texto: 'Trocar a chave', onclick: function () { confirmar('A chave atual para de funcionar. Trocar?', 'trocar'); } }));
+        if (e.codigo !== D.eu.codigo) acoes.appendChild(h('button', { type: 'button', classe: 'btn link', texto: 'Desligar', onclick: function () { confirmar('Desligar o acesso de ' + e.nome + '?', 'desligar'); } }));
+      } else { var b = h('button', { type: 'button', classe: 'btn link', texto: 'Religar', onclick: function () { agir('mudarPessoa', [e.codigo, 'religar'], b); } }); acoes.appendChild(b); }
+      p.appendChild(h('div', { classe: 'pessoa' + (e.ativo ? '' : ' fora') }, [h('div', {}, [h('b', { texto: e.nome }), h('small', { texto: e.papel + ', código ' + e.codigo + (e.ativo ? '' : ', acesso desligado') })]), acoes]));
+    });
+  }
+
+  if (!chave) telaEntrada();
+  else chamar('getInicio', [chave], function (d) { D = d; telaPessoal(); }, function (m) {
+    if (m.indexOf('CHAVE_INVALIDA') !== -1) { lembrar(CHAVE_LS, null); chave = ''; telaEntrada('Sua chave não vale mais. Peça outra à coordenação.'); }
+    else { tela.textContent = ''; tela.appendChild(h('div', { classe: 'msg erro', texto: 'Não foi possível carregar: ' + m })); }
+  });
+}
+</script>
+</body>
+</html>

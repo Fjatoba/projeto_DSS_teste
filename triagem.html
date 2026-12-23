@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  
+  <meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+  <title>Repositório da pesquisa (teste)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+// Versão de teste: no lugar do Google, a tela conversa com a página que a contém
+(function () {
+  var st = {}; try { st = JSON.parse(window.name || '{}'); } catch (e) {} var ls = st.ls || {}, n = 0, espera = {};
+  var mandar = function (m) { window.parent.postMessage(m, '*'); };
+  window.__SEM_DOWNLOAD = true; var avisos = {};
+  window.__SALVAR = function (nome, blob, avisa) { avisos[++n] = avisa; mandar({ salva: n, nome: nome, blob: blob }); };
+  window.addEventListener('message', function (e) { if (e.source === window.parent && e.data && avisos[e.data.salvou]) { if (e.data.erro) avisos[e.data.salvou](e.data.erro); delete avisos[e.data.salvou]; } });
+  Object.defineProperty(window, 'localStorage', { configurable: true, value: { getItem: function (k) { return k in ls ? ls[k] : null; }, setItem: function (k, v) { ls[k] = String(v); mandar({ ls: k, v: String(v) }); }, removeItem: function (k) { delete ls[k]; mandar({ ls: k, v: null }); } } });
+  window.addEventListener('message', function (e) { if (e.source !== window.parent || !e.data || !espera[e.data.resp]) return; var p = espera[e.data.resp]; delete espera[e.data.resp]; if (e.data.erro) p.falha(new Error(e.data.erro)); else p.ok(e.data.r); });
+  window.google = { script: { url: { getLocation: function (f) { setTimeout(function () { f({ parameter: st.param || {}, hash: '' }); }, 0); } }, get run() {
+    var ok = function () {}, falha = function () {}, p = new Proxy({}, { get: function (_, nome) {
+      if (nome === 'withSuccessHandler') return function (f) { ok = f; return p; }; if (nome === 'withFailureHandler') return function (f) { falha = f; return p; };
+      return function () { espera[++n] = { ok: ok, falha: falha }; mandar({ pede: n, fn: nome, args: JSON.parse(JSON.stringify(Array.prototype.slice.call(arguments))) }); }; } });
+    return p; } } };
+  document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href]'), h = a && a.getAttribute('href'); if (h && h.indexOf('https://endereco-do-repositorio.exemplo') === 0) { e.preventDefault(); mandar({ ir: h.slice(39) }); } });
+})();
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #eef3f2; --card: #ffffff; --ink: #17302f; --ink-2: #4f6463; --line: #d5e0de;
+      --pri: #0f6b6b; --pri-ink: #ffffff; --pri-soft: #e1f0ee; --pri-line: #9cc9c4;
+      --sel: #0f6b6b; --warn-bg: #fff4dc; --warn-ink: #6b4a00; --err: #b3261e; --err-bg: #fdecea;
+      --ok: #1d6b3a; --ok-bg: #e5f4ea; --focus: #f0a500;
+      /* nomes usados pela versão de teste */
+      --surface-0: var(--bg); --surface-1: var(--card); --border: var(--line); --text-primary: var(--ink); --text-secondary: var(--ink-2); --ok-fundo: var(--ok-bg); --accent: var(--pri);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:where(:not([data-theme=light])) {
+        color-scheme: dark;
+        --bg: #0e1a1a; --card: #162625; --ink: #e6f0ef; --ink-2: #a7bab8; --line: #2b4140;
+        --pri: #4fb8b0; --pri-ink: #062020; --pri-soft: #1c3735; --pri-line: #2f6461;
+        --sel: #4fb8b0; --warn-bg: #3a3018; --warn-ink: #f3d48a; --err: #ffb4ab; --err-bg: #3b1b18;
+        --ok: #a5dcb7; --ok-bg: #173323; --focus: #f0b429;
+      }
+    }
+    :root[data-theme=dark] {
+      color-scheme: dark;
+      --bg: #0e1a1a; --card: #162625; --ink: #e6f0ef; --ink-2: #a7bab8; --line: #2b4140;
+      --pri: #4fb8b0; --pri-ink: #062020; --pri-soft: #1c3735; --pri-line: #2f6461;
+      --sel: #4fb8b0; --warn-bg: #3a3018; --warn-ink: #f3d48a; --err: #ffb4ab; --err-bg: #3b1b18;
+      --ok: #a5dcb7; --ok-bg: #173323; --focus: #f0b429;
+    }
+    * { box-sizing: border-box; min-width: 0; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 Figtree, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow-x: clip; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    a { color: var(--pri); }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+    header.topo { background: var(--pri); color: var(--pri-ink); }
+    header.topo .in { max-width: 1180px; margin: 0 auto; padding: 14px 20px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    header.topo .marca { font-weight: 800; font-size: 19px; letter-spacing: -.01em; }
+    header.topo .sub { opacity: .85; font-size: 14px; }
+    header.topo .esp { flex: 1; }
+    header.topo button { background: transparent; border: 1px solid currentColor; color: inherit; border-radius: 999px; padding: 6px 14px; font-size: 14px; cursor: pointer; }
+
+    main { max-width: 1180px; margin: 0 auto; padding: 24px 20px 60px; }
+    .msg { border-radius: 12px; padding: 14px 16px; margin: 0 0 18px; white-space: pre-wrap; }
+    .msg.aviso { background: var(--warn-bg); color: var(--warn-ink); }
+    .msg.erro { background: var(--err-bg); color: var(--err); }
+    .msg.ok { background: var(--ok-bg); color: var(--ok); }
+    .escondido { display: none !important; }
+    .cartao { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px; margin-bottom: 18px; }
+    .ajuda { color: var(--ink-2); font-size: 14px; }
+    .abas { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .abas button { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+    .abas button[aria-selected=true] { background: var(--pri); border-color: var(--pri); color: var(--pri-ink); }
+
+    h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.1; margin: 0 0 8px; letter-spacing: -.02em; }
+    h2 { font-size: 26px; line-height: 1.15; margin: 0 0 6px; letter-spacing: -.01em; }
+    .lead { color: var(--ink-2); margin: 0 0 22px; max-width: 70ch; }
+
+    /* início */
+    .opcoes-inicio { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 8px; }
+    .op-inicio { text-align: left; background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 20px; cursor: pointer; display: grid; gap: 6px; align-content: start; min-height: 170px; transition: border-color .15s, transform .15s; }
+    .op-inicio:hover { border-color: var(--pri); transform: translateY(-2px); }
+    .op-inicio svg { width: 40px; height: 40px; color: var(--pri); }
+    .op-inicio strong { font-size: 19px; }
+    .op-inicio span { color: var(--ink-2); font-size: 15px; }
+
+    /* perguntas */
+    .q { margin: 0 0 28px; }
+    .q-t { display: block; font-weight: 700; font-size: 18px; margin-bottom: 2px; }
+    .q-t .opc { font-weight: 500; font-size: 14px; color: var(--ink-2); margin-left: 6px; }
+    .q-d { color: var(--ink-2); font-size: 15px; margin: 0 0 10px; max-width: 70ch; }
+    .q-ex { color: var(--ink-2); font-size: 14px; margin: 6px 0 0; }
+    .q-ex b { font-weight: 600; color: var(--ink); }
+    .q-err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+    .q-err:empty { display: none; }
+    .q.invalida input[type=text], .q.invalida input[type=date], .q.invalida input[type=search], .q.invalida textarea, .q.invalida .cards, .q.invalida .chips, .q.invalida .checagem { outline: 2px solid var(--err); outline-offset: 3px; border-radius: 10px; }
+    details.saiba { margin-top: 8px; font-size: 15px; }
+    details.saiba summary { cursor: pointer; color: var(--pri); font-weight: 600; }
+    details.saiba div { padding: 8px 0 0 2px; color: var(--ink-2); }
+
+    input[type=text], input[type=url], input[type=date], input[type=password], input[type=search], textarea, select {
+      width: 100%; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--card); font-size: 16px;
+    }
+    textarea { min-height: 110px; resize: vertical; line-height: 1.5; }
+    input:focus, textarea:focus, select:focus { border-color: var(--pri); outline: none; box-shadow: 0 0 0 3px var(--pri-soft); }
+    .curto { max-width: 220px; }
+    .medio { max-width: 460px; }
+    .contador { font-size: 14px; color: var(--ink-2); text-align: right; margin-top: 4px; }
+    .contador.excedido { color: var(--err); font-weight: 700; }
+    .linha2 { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .linha2 input { width: 130px; }
+
+    /* cartões de escolha */
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+    .cards.pequenos { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+    @media (max-width: 600px) { .cards { gap: 8px; } .cards.pequenos { grid-template-columns: repeat(3, 1fr); } }
+    .pendencias { display: grid; gap: 10px; margin: 0 0 22px; }
+    .pend { display: flex; gap: 14px; align-items: flex-start; justify-content: space-between; padding: 14px 16px; border: 1px solid var(--linha); border-left: 4px solid var(--aviso, #b7791f); border-radius: 12px; background: var(--fundo-cartao, transparent); }
+    .pend.corrigir { border-left-color: var(--err); }
+    .pend b { display: block; } .pend small { color: var(--ink-2); display: block; margin-top: 2px; }
+    .pend .nota { margin-top: 6px; font-size: 15px; }
+    .atalho { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 18px; padding: 12px 14px; border-radius: 12px; background: var(--pri-claro, rgba(15,107,107,.08)); }
+    .card-op { position: relative; text-align: left; border: 1.5px solid var(--line); background: var(--card); border-radius: 12px; padding: 12px 14px 12px 44px; cursor: pointer; min-height: 52px; display: grid; align-content: center; gap: 2px; }
+    .card-op:hover { border-color: var(--pri-line); }
+    .card-op::before { content: ""; position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--line); background: var(--card); }
+    .card-op.multi::before { border-radius: 5px; }
+    .card-op[aria-checked=true] { border-color: var(--sel); background: var(--pri-soft); box-shadow: inset 0 0 0 1px var(--sel); }
+    .card-op[aria-checked=true]::before { border-color: var(--sel); background: var(--sel); box-shadow: inset 0 0 0 3px var(--card); }
+    .card-op.multi[aria-checked=true]::before { box-shadow: none; background: var(--sel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3 3 7-7' stroke='white' stroke-width='2.4' fill='none'/%3E%3C/svg%3E") center/12px no-repeat; }
+    .card-op b { font-weight: 600; font-size: 16px; }
+    .card-op small { color: var(--ink-2); font-size: 14px; line-height: 1.35; }
+    .card-op[aria-disabled=true] { opacity: .45; cursor: not-allowed; }
+
+    /* palavras-chave */
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; border: 1.5px solid var(--line); border-radius: 10px; padding: 8px; background: var(--card); }
+    .chip { display: inline-flex; gap: 6px; align-items: center; background: var(--pri-soft); border: 1px solid var(--pri-line); border-radius: 999px; padding: 4px 6px 4px 12px; font-size: 15px; }
+    .chip button { border: 0; background: transparent; cursor: pointer; font-size: 18px; line-height: 1; padding: 0 4px; color: var(--ink-2); }
+    .chips input { border: 0 !important; box-shadow: none !important; flex: 1 1 180px; padding: 6px; width: auto; }
+    .sugestoes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; align-items: center; }
+    .sugestoes button { border: 1px dashed var(--pri-line); background: transparent; border-radius: 999px; padding: 4px 12px; font-size: 14px; cursor: pointer; }
+    .sugestoes button:hover { background: var(--pri-soft); }
+
+    /* arquivo */
+    .soltar { display: block; border: 2px dashed var(--pri-line); border-radius: 14px; padding: 22px; text-align: center; background: var(--pri-soft); cursor: pointer; }
+    .soltar.cheio { border-style: solid; text-align: left; }
+    .soltar input { display: none; }
+
+    /* blocos repetíveis */
+    .bloco { border: 1.5px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 16px; background: var(--bg); }
+    .bloco-cab { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .bloco-cab strong { font-size: 18px; }
+    .bloco .q { margin-bottom: 20px; }
+    .explica { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .explica > div { border-radius: 12px; padding: 12px 14px; border: 1px solid var(--line); background: var(--card); font-size: 15px; }
+    .explica b { display: block; margin-bottom: 4px; }
+
+    /* botões */
+    .btn { border-radius: 12px; padding: 12px 20px; border: 1.5px solid var(--line); background: var(--card); cursor: pointer; font-weight: 600; font-size: 16px; min-height: 48px; }
+    .btn.pri { background: var(--pri); border-color: var(--pri); color: var(--pri-ink); }
+    .btn.leve { border-style: dashed; border-color: var(--pri-line); color: var(--pri); background: transparent; }
+    .btn.link { border: 0; background: transparent; color: var(--pri); padding: 6px 0; min-height: 0; }
+    .btn:disabled { opacity: .6; cursor: wait; }
+    .nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; padding-top: 18px; border-top: 1px solid var(--line); flex-wrap: wrap; align-items: center; }
+    .nav .salvo { font-size: 14px; color: var(--ink-2); }
+
+    /* revisão */
+    .rev-grupo { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; }
+    .rev-grupo .cab { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .rev-grupo dl { display: grid; grid-template-columns: minmax(120px, 34%) 1fr; gap: 4px 12px; margin: 0; font-size: 15px; }
+    .rev-grupo dt { color: var(--ink-2); }
+    .rev-grupo dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .checagem label { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; font-size: 16px; cursor: pointer; }
+    .checagem input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--pri); flex: none; }
+
+    .sucesso { text-align: center; padding: 40px 24px; }
+    .sucesso .ic { width: 72px; height: 72px; border-radius: 50%; background: var(--ok-bg); color: var(--ok); display: grid; place-items: center; margin: 0 auto 14px; }
+    .codigo { display: inline-block; font-size: 30px; font-weight: 800; letter-spacing: .02em; background: var(--pri-soft); border-radius: 12px; padding: 6px 16px; margin: 6px 0 12px; }
+    .acoes-fim { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+    .carregando { text-align: center; padding: 60px; color: var(--ink-2); }
+    .lista-fontes { display: grid; gap: 8px; max-height: 360px; overflow-y: auto; margin-top: 10px; }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+    @media (max-width: 600px) { .rev-grupo dl { grid-template-columns: 1fr; } .rev-grupo dt { margin-top: 6px; } header.topo .desc { display: none; } }
+    /* triagem */
+    main { max-width: 900px; }
+    .abas-topo { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+    .abas-topo button { border: 1.5px solid var(--line); background: var(--card); border-radius: 999px; padding: 9px 18px; font-weight: 600; font-size: 15px; cursor: pointer; }
+    .abas-topo button[aria-selected=true] { background: var(--pri); border-color: var(--pri); color: var(--pri-ink); }
+    .abas-topo .n { font-variant-numeric: tabular-nums; opacity: .8; margin-left: 6px; font-weight: 500; }
+    .barra { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; margin-top: 8px; }
+    .barra i { display: block; height: 100%; background: var(--pri); }
+    .andam { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 15px; color: var(--ink-2); }
+    .obra h2 { font-size: 24px; line-height: 1.25; overflow-wrap: anywhere; }
+    .obra .meta { color: var(--ink-2); font-size: 15px; margin: 0 0 14px; }
+    .obra .resumo { white-space: pre-wrap; max-width: 72ch; margin: 0 0 14px; overflow-wrap: anywhere; }
+    .escolha { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .escolha button { text-align: left; border: 2px solid var(--line); background: var(--card); border-radius: 14px; padding: 16px; cursor: pointer; display: grid; gap: 4px; align-content: start; }
+    .escolha button:hover { border-color: var(--pri); }
+    .escolha button[aria-pressed=true] { border-color: var(--pri); background: var(--pri-soft); }
+    .escolha strong { font-size: 19px; }
+    .escolha span { color: var(--ink-2); font-size: 15px; line-height: 1.4; }
+    /* A pergunta fica sempre à vista, no pé da tela, enquanto se lê o resumo */
+    #pergunta.fixa { position: sticky; bottom: 10px; z-index: 5; padding: 16px 20px; box-shadow: 0 -4px 22px rgba(20, 40, 40, .14); }
+    #pergunta.fixa h2 { font-size: 20px; margin-bottom: 4px; } #pergunta.fixa .q-d { margin-bottom: 12px; }
+    #pergunta.fixa .escolha button { padding: 11px 14px; }
+    @media (max-width: 640px) {
+      #pergunta.fixa { bottom: 0; padding: 12px 14px; } #pergunta.fixa .q-d, #pergunta.fixa .escolha span { display: none; }
+      #pergunta.fixa h2 { font-size: 17px; margin-bottom: 8px; }
+      #pergunta.fixa .escolha { gap: 8px; } #pergunta.fixa .escolha button { padding: 12px 6px; text-align: center; } #pergunta.fixa .escolha strong { font-size: 17px; }
+    }
+    .sugestao { border: 1.5px solid var(--pri-line); background: var(--pri-soft); border-radius: 14px; padding: 16px 18px; margin-bottom: 16px; }
+    .sugestao strong { font-size: 19px; display: block; }
+    .linha-item { display: flex; gap: 14px; justify-content: space-between; align-items: center; padding: 14px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+    .linha-item > div:first-child { flex: 1 1 320px; }
+    .linha-item b { display: block; overflow-wrap: anywhere; } .linha-item small { color: var(--ink-2); }
+    .par { border-left: 3px solid var(--pri-line); padding: 4px 0 4px 14px; margin: 10px 0; }
+    table.simples { border-collapse: collapse; width: 100%; font-size: 16px; }
+    table.simples th, table.simples td { text-align: right; padding: 8px 10px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+    table.simples th:first-child, table.simples td:first-child { text-align: left; }
+    table.simples th { color: var(--ink-2); font-weight: 600; font-size: 14px; }
+    .rolar { overflow-x: auto; }
+    h3 { font-size: 19px; margin: 0 0 6px; }
+      .com-ic { display: inline-flex; gap: 8px; align-items: center; } .com-ic svg { color: var(--pri); }
+  </style>
+  <style>
+  /* Menu, ajuda e tour: comuns a todas as telas. Cada tela chama menuGeral() quando os dados chegam. */
+  .marca a { color: inherit; text-decoration: none; }
+  #menuGeral { display: flex; gap: 2px; margin: 0 4px; }
+  #menuGeral a { color: inherit; text-decoration: none; padding: 7px 11px; border-radius: 8px; font-size: 16px; white-space: nowrap; }
+  #menuGeral a:hover { background: rgba(255, 255, 255, .14); }
+  #menuGeral a[aria-current=page] { background: rgba(255, 255, 255, .2); font-weight: 700; }
+  #conta { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+  #conta .nome { max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #conta button, #conta a { background: transparent; border: 1px solid currentColor; color: inherit; border-radius: 999px; padding: 6px 13px; font: inherit; line-height: 1.4; cursor: pointer; text-decoration: none; white-space: nowrap; }
+  @media (max-width: 1480px) { #geradoEm { display: none; } }
+  @media (max-width: 1150px) { #menuGeral { order: 9; flex-basis: 100%; margin: 0 -8px; } }
+  @media (max-width: 700px) {
+    #menuGeral { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 0; }
+    #menuGeral a { padding: 8px 2px; font-size: 14.5px; letter-spacing: -.01em; text-align: center; background: rgba(255, 255, 255, .08); }
+    #conta .nome, #geradoEm, header.topo #recarregar { display: none; } #conta button, #conta a { padding: 6px 11px; }
+    header.topo .marca, #barra b { font-size: 17px !important; }
+    header.topo .in { padding: 12px 16px !important; gap: 8px 10px !important; }
+  }
+
+  header.topo, #barra { background: #0f6b6b !important; color: #fff !important; } header.topo .in { max-width: 1500px !important; }
+  body.publica header.topo .in { max-width: 1180px !important; }
+  #tourFoco { position: fixed; z-index: 90; border-radius: 12px; box-shadow: 0 0 0 3px #f0a500, 0 0 0 9999px rgba(8, 24, 24, .62); pointer-events: none; }
+  #tourFundo { position: fixed; inset: 0; z-index: 89; }
+  #tourCartao { position: fixed; z-index: 91; width: min(400px, calc(100vw - 24px)); background: #fff; color: #17302f; border-radius: 14px; padding: 20px; font: 17px/1.5 Figtree, system-ui, sans-serif; box-shadow: 0 10px 40px rgba(0, 0, 0, .3); }
+  #tourCartao h2 { font-size: 21px; line-height: 1.2; margin: 0 0 8px; color: inherit; }
+  #tourCartao p { margin: 0 0 16px; }
+  #tourCartao .conta { font-size: 14px; color: #4f6463; margin: 0 0 6px; }
+  #tourCartao .pe { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
+  #tourCartao button, #tourCartao .pe a { font: inherit; font-size: 16px; font-weight: 600; border-radius: 10px; padding: 10px 16px; border: 1.5px solid #d5e0de; background: #fff; color: #17302f; cursor: pointer; text-decoration: none; }
+  #tourCartao .seguir { background: #0f6b6b; border-color: #0f6b6b; color: #fff; }
+  #tourCartao .fechar { border: 0; padding: 10px 4px; color: #0f6b6b; }
+  #menuGeral a { display: inline-flex; gap: 7px; align-items: center; } .icone { flex: none; }
+  #etapa { background: #e1f0ee; color: #17302f; font: 16px/1.4 Figtree, system-ui, sans-serif; } #etapa > div { max-width: 1440px; margin: 0 auto; padding: 10px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+  #etapa ol { list-style: none; display: flex; align-items: center; margin: 0; padding: 0; } #etapa li { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #fff; color: #4f6463; border: 1.5px solid #b5cfcb; } #etapa li + li { margin-left: 18px; position: relative; } #etapa li + li::before { content: ""; position: absolute; right: 31px; width: 18px; height: 2px; background: #b5cfcb; }
+  #etapa li.feito { color: #0f6b6b; border-color: #0f6b6b; } #etapa li.aqui { background: #0f6b6b; border-color: #0f6b6b; color: #fff; width: 40px; height: 40px; } #etapa li.aqui::before { right: 39px !important; }
+  #etapa p { margin: 0; flex: 1 1 380px; } #etapa p b { font-weight: 700; }
+  #etapa button { font: inherit; font-weight: 600; display: inline-flex; gap: 7px; align-items: center; border: 1.5px solid #0f6b6b; background: #fff; color: #0f6b6b; border-radius: 10px; padding: 6px 13px; cursor: pointer; min-height: 40px; } #etapa button.nova { background: #0f6b6b; color: #fff; }
+  @media (max-width: 700px) { #etapa > div { padding: 10px 14px; } #etapa p { flex-basis: 100%; font-size: 15px; order: 3; } #etapa ol { flex: 1; } #etapa li { width: 26px; height: 26px; } #etapa li svg { width: 14px; height: 14px; } #etapa li.aqui { width: 34px; height: 34px; } #etapa li.aqui svg { width: 18px; height: 18px; } #etapa li + li { margin-left: 11px; } #etapa li + li::before { right: 25px; width: 11px; } #etapa li.aqui::before { right: 33px !important; } #menuGeral a { justify-content: center; gap: 5px; } #menuGeral a .icone { width: 16px; height: 16px; } }
+</style>
+<script>
+  /** Ícones de traço, iguais em todas as telas. */
+  var ICONES = {
+    casa: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
+    enviar: '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v5h16v-5"/>',
+    triar: '<path d="M4 5h16l-6 8v6l-4 2v-8z"/>',
+    ficha: '<path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 7h3"/>',
+    revisar: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5.5-6"/>',
+    quadro: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/>',
+    analise: '<path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12.500 16V8M17 16v-6"/>',
+    ajuda: '<circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.600 2.600 0 1 1 3.700 2.500c-.8.4-1.200.9-1.200 1.800M12 17v.2"/>',
+    lugar: '<path d="M12 21s7-6.500 7-12a7 7 0 0 0-14 0c0 5.500 7 12 7 12z"/><circle cx="12" cy="9" r="2.500"/>',
+    calendario: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    barras: '<path d="M4 6h14M4 12h9M4 18h5"/>',
+    pontos: '<circle cx="6" cy="7" r="2.500"/><circle cx="18" cy="6" r="2.500"/><circle cx="13" cy="17" r="3"/><path d="M8.500 7l7-.8M7 9.300l4.500 5.300M17 8.300L14.300 14"/>',
+    pessoas: '<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6"/><path d="M16 5a3.500 3.500 0 0 1 0 6.500M18 14.500c2.300.8 3.500 2.700 3.500 5.500"/>',
+    pessoa: '<circle cx="12" cy="8" r="4"/><path d="M4.500 21c0-4.500 3.500-7 7.500-7s7.500 2.500 7.500 7"/>',
+    texto: '<path d="M4 6V4h16v2M12 4v16M9 20h6"/>',
+    olho: '<path d="M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    mao: '<path d="M5 3l5 17 2.500-7L19.500 10.500z"/>',
+    alerta: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.2"/>',
+    ajustes: '<path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.500"/><circle cx="10" cy="17" r="2.500"/>',
+    baixar: '<path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 20h16"/>',
+    cheia: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+    cima: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M12 21v-5M9.500 18.500L12 21l2.500-2.500" />',
+    frente: '<path d="M3 19h18M6 19V9M12 19V5M18 19v-7"/>',
+    girar: '<path d="M20 12a8 8 0 1 1-2.500-5.800"/><path d="M20 3v4h-4"/>',
+    voltar: '<path d="M4 9h11a5 5 0 0 1 0 10H8"/><path d="M8 5L4 9l4 4"/>',
+    cadeado: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+    busca: '<circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/>',
+    sim: '<path d="M4 12.500l5.500 5.500L20 7"/>',
+    nao: '<path d="M6 6l12 12M18 6L6 18"/>',
+    seta: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    tocar: '<path d="M7 4l13 8-13 8z"/>',
+    livro: '<path d="M12 6c-2-2-5-2-9-2v15c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2zM12 6v15"/>'
+  };
+  function icone(n, t) { return '<svg class="icone" width="' + (t || 20) + '" height="' + (t || 20) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONES[n] || '') + '</svg>'; }
+
+  /** O caminho de cada documento. As telas mostram em que etapa a pessoa está. */
+  var ETAPAS = [
+    { ic: 'enviar', nome: 'Reunir', quem: 'Bolsistas e coordenação', frase: 'Trazer leis, documentos e estudos para o repositório.' },
+    { ic: 'triar', nome: 'Triar', quem: 'Bolsistas, em dupla', frase: 'Decidir o que entra na pesquisa. Duas pessoas respondem, sem ver a resposta uma da outra.' },
+    { ic: 'ficha', nome: 'Registrar', quem: 'Bolsistas', frase: 'Preencher a ficha do que foi aceito: resumo, trechos e números.' },
+    { ic: 'revisar', nome: 'Revisar', quem: 'Coordenação', frase: 'A coordenação resolve as dúvidas e confere as fichas prontas.' },
+    { ic: 'analise', nome: 'Analisar', quem: 'Toda a equipe', frase: 'Consultar o que foi reunido e ver o conjunto em gráficos, mapas e redes.' }
+  ];
+  function etapaDe(tela, par) { par = par || {}; if (tela === 'enviar' || tela === 'buscar') return 0; if (tela === 'triagem') return par.aba === 'fichas' ? 2 : par.aba === 'desempate' ? 3 : 1; if (tela === 'fichas') return 2; if (tela === 'painel' && par.situacao === 'revisar') return 3; return 4; }
+  function faixaDeEtapa(tela, i, url, papel) {
+    var v = document.getElementById('etapa'), topo = document.querySelector('header.topo, #barra'); if (v) v.remove(); var e = document.createElement('div'), t = ETAPAS[i]; e.id = 'etapa';
+    e.innerHTML = '<div><ol aria-hidden="true">' + ETAPAS.map(function (x, k) { return '<li class="' + (k < i ? 'feito' : k === i ? 'aqui' : '') + '" title="' + x.nome + '">' + icone(x.ic, k === i ? 21 : 17) + '</li>'; }).join('') + '</ol><p><b>Etapa ' + (i + 1) + ' de 5: ' + t.nome + '.</b> ' + t.frase + '</p><button type="button">' + icone('tocar', 16) + 'Como funciona</button></div>';
+    var b = e.querySelector('button'); if (!lembrar('repositorio.tour.' + tela)) b.className = 'nova'; b.addEventListener('click', function () { b.className = ''; tour(tela, url, papel); }); topo.parentNode.insertBefore(e, topo.nextSibling);
+  }
+
+  /** Guarda leve no navegador; se estiver bloqueado, a tela segue funcionando. */
+  function lembrar(k, v) { try { if (v === undefined) return window.localStorage.getItem(k); if (v === null) window.localStorage.removeItem(k); else window.localStorage.setItem(k, v); } catch (e) { /* sem memória no navegador */ } return null; }
+
+  /** atual: 'inicio', 'buscar', 'enviar', 'triagem', 'fichas', 'painel' ou 'analises'. As análises mostram temas sugeridos, por isso só a coordenação vê o link; as buscas também são dela. */
+  function menuGeral(atual, url, papel, eu) {
+    var n = document.getElementById('menuGeral'); if (!n) return; n.textContent = ''; eu = eu || {};
+    var link = function (p) { return url + (p === 'inicio' ? '' : '?p=' + p); };
+    var no = function (tag, a, pai) { var e = document.createElement(tag); Object.keys(a).forEach(function (k) { if (k === 'textContent') e.textContent = a[k]; else e.setAttribute(k, a[k]); }); pai.appendChild(e); return e; };
+    [['inicio', 'Início', 'casa'], ['buscar', 'Buscar', 'busca'], ['enviar', 'Enviar', 'enviar'], ['triagem', 'Triagem', 'triar'], ['fichas', 'Fichas', 'ficha'], ['painel', 'Quadro geral', 'quadro'], ['analises', 'Análises', 'analise']].forEach(function (x) {
+      if ((x[0] === 'analises' || x[0] === 'buscar') && papel !== 'coordenacao') return;
+      var a = no('a', { textContent: x[1], href: link(x[0]), target: '_top' }, n);
+      a.insertAdjacentHTML('afterbegin', icone(x[2], 18));
+      if (x[0] === atual) a.setAttribute('aria-current', 'page');
+    });
+    var c = document.getElementById('conta') || no('div', { id: 'conta' }, n.parentNode); c.textContent = '';
+    if (eu.nome) no('span', { 'class': 'nome', textContent: eu.nome, title: eu.nome + (eu.codigo ? ', código ' + eu.codigo : '') }, c);
+    no('button', { type: 'button', id: 'btAjuda', textContent: 'Ajuda', title: 'Ver como esta tela funciona' }, c).addEventListener('click', function () { tour(atual, url, papel); });
+    no('a', { id: 'btSair', textContent: 'Sair', href: link('inicio'), target: '_top' }, c).addEventListener('click', function () { ['chave', 'coletor', 'revisor'].forEach(function (k) { lembrar('repositorio.' + k, null); }); });
+    if (eu.codigo) lembrar('repositorio.coletor', eu.codigo);
+    if (menuGeral.pronto) return; menuGeral.pronto = true;
+    var abrir = function (l) {
+      if (atual !== 'inicio') faixaDeEtapa(atual, etapaDe(atual, l && l.parameter), url, papel);
+      if (l && l.parameter && l.parameter.tour) { setTimeout(function () { tour(atual, url, papel, true); }, 500); return; }
+    };
+    if (window.google && google.script && google.script.url) google.script.url.getLocation(abrir); else abrir(null);
+  }
+
+  /** Pede o arquivo ao servidor e baixa no computador. A pasta do Drive continua fechada. */
+  function baixarArquivo(chave, id, botao) {
+    var antes = botao.textContent, fim = function (t) { botao.disabled = false; botao.textContent = t; if (t !== antes) setTimeout(function () { botao.textContent = antes; }, 5000); };
+    botao.disabled = true; botao.textContent = 'Buscando…';
+    google.script.run.withSuccessHandler(function (r) {
+      if (window.__SEM_DOWNLOAD) return fim('Na versão de teste não dá para baixar');
+      var b = atob(r.base64), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([u], { type: r.tipo })); a.download = r.nome; document.body.appendChild(a); a.click(); a.remove(); fim(antes);
+    }).withFailureHandler(function (e) { fim(String(e && e.message || e).replace(/^(Error|Exception): /, '').slice(0, 90)); }).getArquivo(chave, id);
+  }
+
+  // ------------------------------------------------------------ tour
+  // Cada passo: [o que destacar, título, texto, papel (vazio = todos)]. Passo cujo alvo não está na tela é pulado.
+  var TOUR = {
+    inicio: [
+      ['', 'Bem-vindo ao repositório', 'Aqui a equipe reúne documentos e estudos sobre a violência sexual contra crianças e adolescentes em Pernambuco. Em poucos passos você conhece o caminho.'],
+      ['#proximo', 'Seu próximo passo', 'A ferramenta escolhe por você o que é mais urgente. Na dúvida, comece por aqui.'],
+      ['#tarefas', 'O caminho de cada documento', 'São cinco etapas, sempre nesta ordem. O número mostra quantos itens esperam em cada uma.'],
+      ['#menuGeral', 'O menu', 'Leva direto a cada tela. Em todas elas, uma faixa no alto diz em que etapa você está.'],
+      ['#consultas', 'Enviar e consultar', 'Tem um PDF ou um Word? Envie e a ferramenta lê o arquivo para você. Para procurar algo, abra o quadro geral.'],
+      ['#pessoas', 'Pessoas e acessos', 'Aqui a coordenação cria a chave de cada pessoa. Se alguém sair da equipe, é só desligar o acesso.', 'coordenacao'],
+      ['#btAjuda', 'Ajuda em qualquer tela', 'Este botão explica a tela em que você está. Pode rever quantas vezes quiser.']
+    ],
+    buscar: [
+      ['#garantia', 'Pode buscar sem medo', 'Uma busca nova só acrescenta. O que a equipe já avaliou continua como está.'],
+      ['#termos-tema', 'Escolha as palavras', 'A ferramenta já traz os termos do protocolo. Tire no x, ou escreva outro e aperte Enter.'],
+      ['[role=radiogroup]', 'Pernambuco ou Brasil', 'Em Pernambuco, tudo o que é novo vai para a triagem. No Brasil são milhares, por isso vai uma amostra sorteada.'],
+      ['#btBuscar', 'Buscar', 'A ferramenta consulta as bases, tira os repetidos e mostra só o que é novo. Você confere antes de enviar.'],
+      ['#historico', 'Levantamentos já feitos', 'Cada busca fica registrada com data e termos. Dá para refazer uma busca antiga com um clique.']
+    ],
+    enviar: [
+      ['#soltar', 'Escolha um ou vários arquivos', 'Pode arrastar para cá. A ferramenta lê o texto no seu computador, antes de guardar qualquer coisa.'],
+      ['#cuidado', 'O cuidado mais importante', 'Não envie nada que identifique uma vítima, a família dela ou um suposto agressor. A ferramenta avisa quando acha CPF ou número de processo, mas não percebe tudo.'],
+      ['#comoFunciona', 'Você tem a última palavra', 'A ferramenta sugere tipo, título, ano e tema. Ela erra. Você confere, corrige e só então envia.']
+    ],
+    triagem: [
+      ['.abas-topo', 'As partes da triagem', 'Avaliar mostra um trabalho por vez. Fichas a preencher traz o que já foi aceito.'],
+      ['.obra', 'Leia o título e o resumo', 'Basta isso para decidir. Se não houver resumo, abra o original.'],
+      ['#pergunta', 'Entra na pesquisa?', 'Incluir, excluir ou dúvida. Duas pessoas avaliam cada trabalho, sem ver a resposta uma da outra. Se discordarem, a coordenação decide.'],
+      ['.abas-topo [data-aba=desempate]', 'Decidir', 'Aqui ficam as respostas diferentes e as dúvidas. A sua decisão encerra o caso.', 'coordenacao']
+    ],
+    fichas: [
+      ['.opcoes-inicio', 'Escolha o que vai registrar', 'O formulário faz uma pergunta por vez e explica cada campo. Pode parar quando quiser: o rascunho fica salvo neste navegador.'],
+      ['.atalho', 'O caminho mais curto', 'O que passou pela triagem já abre com título, autoria e ano preenchidos. Está em Triagem, em Fichas a preencher.'],
+      ['.pendencias', 'Fichas para corrigir', 'Quando a coordenação devolve uma ficha, ela aparece aqui com o que precisa mudar.']
+    ],
+    painel: [
+      ['#filtros', 'Procure por qualquer palavra', 'A busca olha título, autoria, resumo e DOI. Ao lado, você filtra por tipo, tema, município ou ano.'],
+      ['#situacoes', 'Em que pé está cada um', 'Clique em uma situação para ver só aqueles trabalhos.'],
+      ['#quadro thead', 'Todos os trabalhos', 'Clique no nome de uma coluna para ordenar. Clique em um título para ler o resumo e ver os detalhes.'],
+      ['#abas', 'Gráficos e indicadores', 'Resumem as fichas já preenchidas e acompanham os filtros.'],
+      ['#baixarCsv', 'Leve para o Excel', 'Baixa exatamente o que está na tela, com os filtros aplicados.']
+    ],
+    analises: [
+      ['#figuras', 'Comece por uma pergunta', 'Cada cartão responde a uma: onde, quando, quantos, quais se parecem, quem publica junto e com que palavras.'],
+      ['#conjuntos', 'De quais trabalhos falar', 'Toda a busca, só os que citam Pernambuco ou só os aceitos na triagem. Para o relatório, valem os aceitos.'],
+      ['#fig', 'Mexa na figura', 'Em 3D, arraste para girar. Use os botões + e − para aproximar. Clique em uma parte e a lista de trabalhos acompanha.'],
+      ['#ferr', 'Mude o que ela mostra', 'Troque entre 2D e 3D e escolha pelo que colorir: objetivo, tema, tipo ou período.'],
+      ['.acoes', 'Entenda, ajuste e baixe', 'Como ler explica a figura. Personalizar muda título, cores e nomes. Baixar gera imagem, desenho editável ou planilha.']
+    ]
+  };
+  var CAMINHO = { inicio: ['enviar', 'Enviar'], buscar: ['enviar', 'Enviar'], enviar: ['triagem', 'Triagem'], triagem: ['fichas', 'Fichas'], fichas: ['painel', 'Quadro geral'] };
+
+  function visivel(sel) { if (!sel) return null; var e = document.querySelector(sel); return e && e.getClientRects().length ? e : null; }
+
+  /** completo: a pessoa está fazendo o tour inteiro, de tela em tela. */
+  function tour(tela, url, papel, completo) {
+    if (document.getElementById('tourCartao')) return;
+    lembrar('repositorio.tour.' + tela, 'visto');
+    var passos = (TOUR[tela] || []).filter(function (p) { return (!p[3] || p[3] === papel) && (!p[0] || visivel(p[0])); });
+    if (!passos.length) passos = [['', 'Nada para mostrar agora', 'Esta tela ganha conteúdo conforme o trabalho anda.']];
+    var i = 0, volta = document.activeElement, fundo = document.createElement('div'), foco = document.createElement('div'), cartao = document.createElement('div');
+    fundo.id = 'tourFundo'; foco.id = 'tourFoco'; cartao.id = 'tourCartao'; cartao.setAttribute('role', 'dialog'); cartao.setAttribute('aria-modal', 'true'); cartao.setAttribute('aria-labelledby', 'tourTit');
+    document.body.appendChild(fundo); document.body.appendChild(foco); document.body.appendChild(cartao);
+    function fechar() { [fundo, foco, cartao].forEach(function (e) { e.remove(); }); document.removeEventListener('keydown', tecla, true); window.removeEventListener('resize', posicionar); window.removeEventListener('scroll', posicionar, true); if (volta && volta.focus) volta.focus({ preventScroll: true }); }
+    function posicionar() {
+      var alvo = visivel(passos[i][0]), W = document.documentElement.clientWidth, A = window.innerHeight, cw = cartao.offsetWidth, ch = cartao.offsetHeight;
+      if (!alvo) { foco.style.cssText = 'left:50%;top:50%;width:0;height:0'; cartao.style.left = (W - cw) / 2 + 'px'; cartao.style.top = Math.max(12, (A - ch) / 2) + 'px'; return; }
+      var r = alvo.getBoundingClientRect(), t = Math.max(r.top - 6, 4), b = Math.min(r.bottom + 6, A - 4), e = Math.max(r.left - 6, 4), d = Math.min(r.right + 6, W - 4);
+      foco.style.cssText = 'left:' + e + 'px;top:' + t + 'px;width:' + (d - e) + 'px;height:' + Math.max(b - t, 0) + 'px';
+      var topo = b + 14 + ch < A ? b + 14 : t - ch - 14 > 0 ? t - ch - 14 : A - ch - 12;
+      cartao.style.top = topo + 'px'; cartao.style.left = Math.min(Math.max(e, 12), W - cw - 12) + 'px';
+    }
+    function mostrar() {
+      var p = passos[i], ult = i === passos.length - 1, prox = completo && ult && (tela === 'inicio' && papel === 'coordenacao' ? ['buscar', 'Buscar'] : CAMINHO[tela]), alvo = visivel(p[0]);
+      cartao.innerHTML = '<p class="conta"></p><h2 id="tourTit"></h2><p class="txt"></p><div class="pe"><button type="button" class="fechar"></button><span></span></div>';
+      cartao.querySelector('.conta').textContent = passos.length > 1 ? (i + 1) + ' de ' + passos.length : '';
+      cartao.querySelector('h2').textContent = p[1]; cartao.querySelector('.txt').textContent = p[2];
+      var pe = cartao.querySelector('.pe span'), sai = cartao.querySelector('.fechar');
+      sai.textContent = ult && !prox ? 'Rever' : 'Sair do tour'; sai.addEventListener('click', function () { if (ult && !prox) { i = 0; mostrar(); } else fechar(); });
+      if (i) { var v = document.createElement('button'); v.type = 'button'; v.textContent = 'Voltar'; v.style.marginRight = '8px'; v.addEventListener('click', function () { i--; mostrar(); }); pe.appendChild(v); }
+      var s = document.createElement(prox ? 'a' : 'button'); s.className = 'seguir';
+      if (prox) { s.href = url + '?p=' + prox[0] + '&tour=1'; s.target = '_top'; s.textContent = 'Ir para ' + prox[1]; }
+      else { s.type = 'button'; s.textContent = ult ? 'Entendi' : 'Continuar'; s.addEventListener('click', function () { if (ult) fechar(); else { i++; mostrar(); } }); }
+      pe.appendChild(s);
+      if (alvo) { var r = alvo.getBoundingClientRect(); if (r.top < 0 || r.top > window.innerHeight * .6) alvo.scrollIntoView({ block: r.height > window.innerHeight * .5 ? 'start' : 'center' }); }
+      posicionar(); s.focus({ preventScroll: true });
+    }
+    function tecla(e) {
+      if (e.key === 'Escape') { e.preventDefault(); fechar(); }
+      else if (e.key === 'ArrowRight' && i < passos.length - 1) { i++; mostrar(); } else if (e.key === 'ArrowLeft' && i) { i--; mostrar(); }
+      else if (e.key === 'Tab') { var f = cartao.querySelectorAll('button,a'), a = document.activeElement; if (e.shiftKey && a === f[0]) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && a === f[f.length - 1]) { e.preventDefault(); f[0].focus(); } }
+    }
+    document.addEventListener('keydown', tecla, true); window.addEventListener('resize', posicionar); window.addEventListener('scroll', posicionar, true);
+    mostrar();
+  }
+</script>
+
+</head>
+<body>
+  <header class="topo"><div class="in">
+    <span class="marca">Repositório da pesquisa</span>
+    <nav id="menuGeral" aria-label="Telas"></nav>
+    <span class="esp"></span>
+    <span id="quem" class="sub"></span>
+    <button id="btTrocar" type="button" class="escondido">Trocar código</button>
+  </div></header>
+  <main><div id="tela"><div class="carregando">Carregando…</div></div></main>
+
+<script>
+{
+  'use strict';
+  var memoria = {};
+  var LS = {
+    getItem: function (k) { try { return window.localStorage.getItem(k); } catch (e) { return memoria[k] || null; } },
+    setItem: function (k, v) { try { window.localStorage.setItem(k, v); } catch (e) { memoria[k] = String(v); } },
+    removeItem: function (k) { try { window.localStorage.removeItem(k); } catch (e) { delete memoria[k]; } }
+  };
+  var CHAVE_LS = 'repositorio.chave', COLETOR_LS = 'repositorio.coletor';
+  var chave = LS.getItem(CHAVE_LS) || '';
+  var D = null;      // listas, temas, papel
+  var S = null;      // situação do bolsista: próximo trabalho, contagens, fichas
+  var G = null;      // dados da coordenação
+  var R = null;      // resposta em andamento {obra, decisao, motivo, tema, nota, leuOriginal, passo, revendo}
+  var aba = 'avaliar', abaDoLink = '';
+  var tela = document.getElementById('tela');
+
+  function h(tag, a, filhos) {
+    var e = document.createElement(tag);
+    if (a) Object.keys(a).forEach(function (k) {
+      var v = a[k];
+      if (v === null || v === undefined || v === false) return;
+      if (k === 'texto') e.textContent = v;
+      else if (k === 'classe') e.className = v;
+      else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), v);
+      else e.setAttribute(k, v === true ? '' : v);
+    });
+    (filhos || []).forEach(function (f) { if (f !== null && f !== undefined && f !== false) e.appendChild(typeof f === 'string' ? document.createTextNode(f) : f); });
+    return e;
+  }
+  function chamar(fn, args, ok, falha) {
+    google.script.run.withSuccessHandler(ok).withFailureHandler(function (e) {
+      var m = (e && e.message) ? e.message : String(e);
+      if (m.indexOf('CHAVE_INVALIDA') !== -1) { LS.removeItem(CHAVE_LS); chave = ''; telaPortao('Chave inválida. Confira com a coordenação.'); return; }
+      falha(m.replace(/^(Error|Exception): /, ''));
+    })[fn].apply(null, args);
+  }
+  function plural(n, um, varios) { return n + ' ' + (n === 1 ? um : varios); }
+  function meta(o) { return [/^Outro/.test(o.tipo) ? '' : o.tipo, o.ano, o.veiculo].filter(Boolean).join(' · '); }
+  function eu() { return LS.getItem(COLETOR_LS) || ''; }
+  function erroEm(id, m) { var c = document.getElementById(id); c.innerHTML = ''; if (m) { c.appendChild(h('div', { classe: 'msg erro', role: 'alert', texto: m })); c.scrollIntoView({ block: 'center' }); } }
+  function opcoes(lista, atual, aoEscolher, nome) {
+    var g = h('div', { classe: 'cards', role: 'radiogroup', 'aria-label': nome });
+    lista.forEach(function (o) {
+      g.appendChild(h('button', { type: 'button', classe: 'card-op', role: 'radio', 'aria-checked': String(atual === o), onclick: function () { aoEscolher(o); } }, [h('b', { texto: o })]));
+    });
+    return g;
+  }
+  function caixaNota(obj, rotulo, id) {
+    var t = h('textarea', { id: id, 'aria-label': rotulo });
+    t.value = obj.nota || '';
+    t.addEventListener('input', function () { obj.nota = t.value; });
+    return h('div', { classe: 'q' }, [h('label', { classe: 'q-t', for: id, texto: rotulo }), t]);
+  }
+
+  // ------------------------------------------------------------ entrada
+  function telaPortao(msg) {
+    tela.innerHTML = '';
+    var inp = h('input', { type: 'password', id: 'campoChave', autocomplete: 'off', placeholder: 'XXXX-XXXX-XXXX', classe: 'medio', 'aria-label': 'Chave de acesso' });
+    var entrar = function () { if (!inp.value.trim()) return; chave = inp.value.trim().toUpperCase(); LS.setItem(CHAVE_LS, chave); carregar(); };
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') entrar(); });
+    tela.appendChild(h('div', { classe: 'cartao', style: 'max-width:560px;margin:40px auto' }, [
+      h('h2', { texto: 'Chave de acesso' }),
+      h('p', { classe: 'lead', texto: 'É a mesma chave da página inicial. Ela fica guardada neste navegador.' }),
+      msg ? h('div', { classe: 'msg erro', texto: msg }) : null,
+      h('div', { classe: 'linha2' }, [inp, h('button', { type: 'button', classe: 'btn pri', texto: 'Entrar', onclick: entrar })])
+    ]));
+    inp.focus();
+  }
+  function telaCodigo() {
+    tela.innerHTML = '';
+    document.getElementById('btTrocar').classList.add('escondido');
+    document.getElementById('quem').textContent = '';
+    tela.appendChild(h('h1', { texto: 'Qual é o seu código?' }));
+    tela.appendChild(h('p', { classe: 'lead', texto: 'É o mesmo código que você usa no formulário. Cada trabalho é avaliado por duas pessoas, e o código evita que você receba o mesmo trabalho duas vezes.' }));
+    tela.appendChild(opcoes(D.avaliadores, '', function (o) { LS.setItem(COLETOR_LS, o); aba = 'avaliar'; carregar(); }, 'Código'));
+    if (D.papel === 'coordenacao') tela.appendChild(h('p', { style: 'margin-top:24px' }, [h('button', { type: 'button', classe: 'btn', texto: 'Entrar só como coordenação', onclick: function () { aba = 'andamento'; abrirCoordenacao(); } })]));
+  }
+  document.getElementById('btTrocar').addEventListener('click', function () { LS.removeItem(COLETOR_LS); S = null; R = null; telaCodigo(); });
+
+  function carregar() {
+    tela.innerHTML = '<div class="carregando">Carregando…</div>';
+    chamar('getTriagem', [chave, eu()], function (d) {
+      D = d; S = d.estado; menuGeral('triagem', d.urlApp, d.papel, d.eu); if (d.eu.codigo) LS.setItem(COLETOR_LS, d.eu.codigo);
+      R = null; var quer = abaDoLink; abaDoLink = '';
+      if (d.papel === 'coordenacao' && (quer === 'desempate' || quer === 'andamento')) { aba = quer; abrirCoordenacao(); }
+      else if (!S) telaCodigo(); else { if (quer === 'fichas') aba = 'fichas'; desenhar(); }
+    }, function (m) { tela.innerHTML = ''; tela.appendChild(h('div', { classe: 'msg erro', texto: 'Não foi possível carregar: ' + m })); });
+  }
+
+  // ------------------------------------------------------------ estrutura
+  function desenhar() {
+    tela.innerHTML = '';
+    var pessoal = !!D.eu.codigo;
+    document.getElementById('quem').textContent = eu() && !pessoal ? 'Código ' + eu() : '';
+    document.getElementById('btTrocar').classList.toggle('escondido', !eu() || pessoal);
+    var nav = h('div', { classe: 'abas-topo', role: 'tablist' });
+    var botao = function (id, nome, n, fn) {
+      nav.appendChild(h('button', { type: 'button', role: 'tab', 'aria-selected': String(aba === id), 'data-aba': id, onclick: fn || function () { aba = id; desenhar(); } }, [nome, n !== null ? h('span', { classe: 'n', texto: String(n) }) : null]));
+    };
+    if (S) { botao('avaliar', 'Avaliar', S.faltam); botao('fichas', 'Fichas a preencher', S.fichas.length); }
+    if (D.papel === 'coordenacao') {
+      botao('desempate', 'Decidir', G ? G.divergencias.length + G.temasADefinir.length : null, function () { aba = 'desempate'; abrirCoordenacao(); });
+      botao('andamento', 'Andamento', null, function () { aba = 'andamento'; abrirCoordenacao(); });
+    }
+    if (nav.children.length > 1) tela.appendChild(nav);
+    ({ avaliar: abaAvaliar, fichas: abaFichas, desempate: abaDesempate, andamento: abaAndamento })[aba]();
+  }
+
+  function botaoArquivo(id) { var b = h('button', { type: 'button', classe: 'btn', texto: 'Baixar o arquivo', onclick: function () { baixarArquivo(chave, id, b); } }); return b; }
+
+  function mostrarObra(o, comAutoria) {
+    var c = h('div', { classe: 'obra' }, [h('h2', { texto: o.titulo }), h('p', { classe: 'meta', texto: (comAutoria && o.autoria ? o.autoria + ' · ' : '') + meta(o) })]);
+    if (o.resumo) {
+      // Algumas bases trazem páginas inteiras no lugar do resumo: mostra o começo e deixa o resto a um clique
+      var corte = o.resumo.length > 2200 ? o.resumo.lastIndexOf(' ', 1500) : 0;
+      var par = h('p', { classe: 'resumo', texto: corte > 0 ? o.resumo.slice(0, corte) + '…' : o.resumo });
+      c.appendChild(par);
+      if (corte > 0) { var bt = h('button', { type: 'button', classe: 'btn link', texto: 'Ler o resumo inteiro', onclick: function () { par.textContent = o.resumo; bt.remove(); } }); c.appendChild(h('p', {}, [bt])); }
+    }
+    else c.appendChild(h('div', { classe: 'msg aviso', texto: o.temArquivo ? 'Não há resumo. Baixe o arquivo para decidir.' : 'A base não trouxe o resumo deste trabalho. Abra o original para decidir.' }));
+    if (o.palavras) c.appendChild(h('p', { classe: 'ajuda' }, [h('b', { texto: 'Palavras-chave: ' }), o.palavras]));
+    if (o.url) c.appendChild(h('p', {}, [h('a', { href: o.url, target: '_blank', rel: 'noopener', texto: 'Abrir o original' })]));
+    if (o.temArquivo) c.appendChild(h('p', {}, [botaoArquivo(o.id)]));
+    return c;
+  }
+
+  // ------------------------------------------------------------ avaliar
+  function abaAvaliar() {
+    if (!R && S.proximo) R = { obra: S.proximo, passo: 'decisao', nota: '' };
+    if (S.treino) tela.appendChild(h('div', { classe: 'msg aviso', texto: 'Treino: todos estão avaliando os mesmos trabalhos, para a equipe conferir se entende os critérios do mesmo jeito. Responda sozinho, sem combinar.' }));
+    var tot = S.avaliados + S.faltam;
+    tela.appendChild(h('div', { classe: 'cartao', style: 'padding:16px 20px' }, [
+      h('div', { classe: 'andam' }, [h('span', { texto: 'Você avaliou ' + plural(S.avaliados, 'trabalho', 'trabalhos') }), h('span', { texto: S.faltam ? 'Na sua fila: ' + S.faltam : 'Fila vazia' })]),
+      h('div', { classe: 'barra' }, [h('i', { style: 'width:' + (tot ? Math.round(S.avaliados / tot * 100) : 0) + '%' })])]));
+    if (!R) {
+      tela.appendChild(h('div', { classe: 'cartao sucesso' }, [h('h2', { texto: S.total ? 'Tudo avaliado por aqui' : 'Ainda não há trabalhos para avaliar' }),
+        h('p', { classe: 'lead', style: 'margin:0 auto', texto: S.total ? (S.fichas.length ? 'Agora dá para preencher as fichas dos trabalhos incluídos.' : 'Volte depois: novos trabalhos aparecem aqui quando a coordenação os liberar.') : 'A coordenação precisa rodar a busca e enviar os resultados para a planilha.' })]));
+    } else {
+      var c = h('div', { classe: 'cartao' });
+      if (R.revendo) c.appendChild(h('div', { classe: 'msg aviso' }, ['Você está mudando uma resposta já dada. ', h('button', { type: 'button', classe: 'btn link', texto: 'Cancelar', onclick: function () { R = null; desenhar(); } })]));
+      c.appendChild(mostrarObra(R.obra));
+      tela.appendChild(c);
+      tela.appendChild(h('div', { classe: 'cartao', id: 'pergunta' }));
+      pintarPergunta();
+    }
+    if (S.ultimos.length && (!R || !R.revendo)) {
+      var det = h('details', { classe: 'saiba' }, [h('summary', { texto: 'Suas últimas respostas' })]);
+      S.ultimos.forEach(function (u) {
+        var bt = u.podeMudar ? h('button', { type: 'button', classe: 'btn link', texto: 'Mudar', onclick: function () {
+          bt.disabled = true;
+          chamar('getRegistroTriagem', [chave, eu(), u.id], function (o) { R = { obra: o, passo: 'decisao', nota: '', revendo: true }; desenhar(); window.scrollTo(0, 0); }, function (m) { bt.disabled = false; alertar(m); }); } }) : null;
+        det.appendChild(h('div', { classe: 'linha-item' }, [h('div', {}, [h('b', { texto: u.titulo }), h('small', { texto: u.decisao })]), bt]));
+      });
+      tela.appendChild(det);
+    }
+  }
+  function alertar(m) { tela.insertBefore(h('div', { classe: 'msg erro', role: 'alert', texto: m }), tela.firstChild); window.scrollTo(0, 0); }
+
+  function desenho(n, t) { var e = document.createElement('span'); e.style.display = 'contents'; e.innerHTML = icone(n, t); return e; }
+  function pintarPergunta() {
+    var c = document.getElementById('pergunta');
+    c.innerHTML = '';
+    c.classList.toggle('fixa', R.passo === 'decisao');
+    c.appendChild(h('div', { id: 'erro' }));
+    if (R.passo === 'decisao') {
+      c.appendChild(h('h2', { texto: 'Este trabalho entra na pesquisa?' }));
+      c.appendChild(h('p', { classe: 'q-d', texto: 'Decida só pelo título e pelo resumo. Na incerteza, marque dúvida: a coordenação resolve.' }));
+      var g = h('div', { classe: 'escolha' });
+      [['Incluir', 'Estuda a violência sexual contra crianças ou adolescentes'], ['Excluir', 'Não estuda o tema, ou só o menciona de passagem'], ['Dúvida', 'O resumo não basta para decidir']].forEach(function (o) {
+        g.appendChild(h('button', { type: 'button', 'data-dec': o[0], onclick: function () { R.decisao = o[0]; R.passo = o[0] === 'Incluir' ? 'tema' : o[0] === 'Excluir' ? 'motivo' : 'duvida'; R.trocarTema = !R.obra.sugestao; pintarPergunta(); focar(); } }, [h('strong', { classe: 'com-ic' }, [desenho({ Incluir: 'sim', Excluir: 'nao', Dúvida: 'ajuda' }[o[0]], 19), o[0]]), h('span', { texto: o[1] })]));
+      });
+      c.appendChild(g);
+      return;
+    }
+    var extra = null, pronto = function () { return true; };
+    if (R.passo === 'tema') {
+      c.appendChild(h('h2', { texto: 'Qual é o grande tema?' }));
+      var sug = R.obra.sugestao;
+      if (sug && !R.trocarTema) {
+        c.appendChild(h('p', { classe: 'q-d', texto: 'A ferramenta sugere pelas palavras do texto. Ela erra com frequência: confira antes de aceitar.' }));
+        c.appendChild(h('div', { classe: 'sugestao' }, [h('span', { classe: 'ajuda', texto: 'Tema sugerido' }), h('strong', { texto: sug.tema }), h('span', { classe: 'ajuda', texto: 'Por causa de: ' + sug.termos.map(function (t) { return t.replace(/\*/g, '…'); }).join(', ') })]));
+        c.appendChild(botoes([['Aceitar o tema', function () { R.tema = sug.tema; salvar(); }, true], ['Escolher outro', function () { R.trocarTema = true; pintarPergunta(); focar(); }]]));
+        return;
+      }
+      c.appendChild(h('p', { classe: 'q-d', texto: 'Escolha o tema principal, o que mais ocupa o trabalho.' }));
+      c.appendChild(opcoes(D.temas.map(function (t) { return t.tema; }).concat(['Outro tema']), R.tema, function (o) { R.tema = o; pintarPergunta(); if (o === 'Outro tema') { var n = document.getElementById('nota'); if (n) n.focus(); } }, 'Tema'));
+      if (R.tema === 'Outro tema') extra = 'Qual seria o tema?';
+      pronto = function () { return !!R.tema; };
+    } else if (R.passo === 'motivo') {
+      c.appendChild(h('h2', { texto: 'Por que excluir?' }));
+      c.appendChild(h('p', { classe: 'q-d', texto: 'Escolha o motivo principal. Ele entra no relatório da pesquisa.' }));
+      if (!R.obra.resumo) {
+        var cb = h('input', { type: 'checkbox', id: 'leu' }); cb.checked = !!R.leuOriginal;
+        cb.addEventListener('change', function () { R.leuOriginal = cb.checked; });
+        c.appendChild(h('div', { classe: 'checagem' }, [h('label', {}, [cb, h('span', { texto: 'Abri o original e conferi, porque não há resumo aqui' })])]));
+      }
+      c.appendChild(opcoes(D.motivos, R.motivo, function (o) { R.motivo = o; pintarPergunta(); }, 'Motivo'));
+      if (/^Outro/.test(R.motivo || '')) extra = 'Explique o motivo';
+      pronto = function () { return !!R.motivo; };
+    } else {
+      c.appendChild(h('h2', { texto: 'Qual é a dúvida?' }));
+      c.appendChild(h('p', { classe: 'q-d', texto: 'Uma frase basta. Exemplo: “fala de violência em geral, não sei se a sexual tem peso”.' }));
+      extra = 'Sua dúvida';
+    }
+    if (extra) c.appendChild(h('div', { style: 'margin-top:18px' }, [caixaNota(R, extra, 'nota')]));
+    c.appendChild(botoes([['Salvar e ver o próximo', function () { if (!pronto()) { erroEm('erro', R.passo === 'tema' ? 'Escolha o tema.' : 'Escolha o motivo.'); return; } salvar(); }, true]]));
+  }
+  function botoes(l) {
+    return h('div', { classe: 'nav' }, [h('button', { type: 'button', classe: 'btn', texto: '← Voltar', onclick: function () { if (R.passo === 'tema' && R.trocarTema && R.obra.sugestao) { R.trocarTema = false; R.tema = ''; } else R.passo = 'decisao'; pintarPergunta(); } }),
+      h('div', { classe: 'linha2' }, l.map(function (b) { return h('button', { type: 'button', classe: 'btn' + (b[2] ? ' pri' : ''), texto: b[0], onclick: b[1] }); }))]);
+  }
+  function focar() { var c = document.getElementById('pergunta'); c.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+  function travar(sim) { document.querySelectorAll('#tela button').forEach(function (b) { b.disabled = sim; }); }
+  function salvar() {
+    travar(true);
+    chamar('salvarParecer', [chave, { avaliador: eu(), id: R.obra.id, decisao: R.decisao, motivo: R.motivo, tema: R.tema, nota: R.nota, leuOriginal: !!R.leuOriginal }], function (r) {
+      S = r.estado; R = null; desenhar(); window.scrollTo(0, 0);
+      if (r.jaCompleto) tela.insertBefore(h('div', { classe: 'msg aviso', texto: 'Outras duas pessoas já tinham avaliado esse trabalho, então sua resposta não foi necessária. Aqui está o próximo.' }), tela.firstChild);
+    }, function (m) { travar(false); erroEm('erro', m); });
+  }
+
+  // ------------------------------------------------------------ fichas a preencher
+  function abaFichas() {
+    tela.appendChild(h('h1', { texto: 'Fichas a preencher' }));
+    tela.appendChild(h('p', { classe: 'lead', texto: 'Trabalhos e documentos já aceitos. A ficha abre com o que se sabe: título, autoria, ano e tema. Combine com a equipe quem pega cada um.' }));
+    if (!S.fichas.length) { tela.appendChild(h('div', { classe: 'cartao', texto: 'Nenhuma ficha esperando agora.' })); return; }
+    var c = h('div', { classe: 'cartao' });
+    S.fichas.forEach(function (f) {
+      var area = h('div', { style: 'flex-basis:100%' });
+      c.appendChild(h('div', { classe: 'linha-item' }, [
+        h('div', {}, [h('b', { texto: f.titulo }), h('small', { texto: [f.autoria, f.ano, f.tema].filter(Boolean).join(' · ') })]),
+        h('div', { classe: 'linha2' }, [f.temArquivo ? botaoArquivo(f.id) : null,
+          h('button', { type: 'button', classe: 'btn', texto: 'Li e não serve', onclick: function () { formRetirar(area, f); } }),
+          h('a', { classe: 'btn pri', style: 'text-decoration:none', href: D.urlApp + '?reg=' + encodeURIComponent(f.id), target: '_top', texto: 'Preencher ficha' })]), area]));
+    });
+    tela.appendChild(c);
+  }
+  function formRetirar(area, f) {
+    var o = { nota: '' };
+    var pintar = function () {
+      area.innerHTML = '';
+      area.appendChild(h('p', { classe: 'q-d', texto: 'O texto completo mostrou que o trabalho não deveria entrar? A coordenação confirma a retirada.' }));
+      area.appendChild(opcoes(D.motivos, o.motivo, function (m) { o.motivo = m; pintar(); }, 'Motivo'));
+      area.appendChild(h('div', { style: 'margin-top:14px' }, [caixaNota(o, 'O que o texto mostrou?', 'nota-' + f.id)]));
+      area.appendChild(h('div', { id: 'erro-' + f.id }));
+      area.appendChild(h('div', { classe: 'linha2' }, [h('button', { type: 'button', classe: 'btn', texto: 'Cancelar', onclick: function () { area.innerHTML = ''; } }),
+        h('button', { type: 'button', classe: 'btn pri', texto: 'Enviar à coordenação', onclick: function () {
+          travar(true);
+          chamar('retirarAposLeitura', [chave, { avaliador: eu(), id: f.id, motivo: o.motivo, nota: o.nota }], function (r) { S = r.estado; desenhar(); }, function (m) { travar(false); erroEm('erro-' + f.id, m); });
+        } })]));
+    };
+    pintar();
+  }
+
+  // ------------------------------------------------------------ coordenação
+  function abrirCoordenacao() {
+    tela.innerHTML = '<div class="carregando">Carregando…</div>';
+    chamar('getCoordenacao', [chave], function (g) { G = g; desenhar(); }, function (m) { aba = 'avaliar'; if (S) desenhar(); else telaCodigo(); alertar(m); });
+  }
+  function cartaoDecisao(o, titulo) {
+    var d = { quem: LS.getItem('repositorio.revisor') || '', nota: '' };
+    var c = h('div', { classe: 'cartao', 'data-reg': o.id });
+    c.appendChild(mostrarObra(o, true));
+    if (o.grupo) c.appendChild(h('p', { classe: 'ajuda', texto: 'Há outra publicação que parece ser da mesma pesquisa (' + o.grupo + ').' }));
+    if (o.documento) c.appendChild(h('div', { classe: 'par' }, [h('b', { texto: 'Documento enviado por ' + o.enviadoPor + (o.notaEnvio ? ', com dúvida' : '') }), h('div', { classe: 'ajuda', texto: o.notaEnvio })]));
+    o.pareceres.forEach(function (p) {
+      c.appendChild(h('div', { classe: 'par' }, [h('b', { texto: p.avaliador + ': ' + p.decisao + (p.etapa === 'Texto completo' ? ' (após ler o texto)' : '') }),
+        h('div', { classe: 'ajuda', texto: [p.motivo, p.tema, p.nota].filter(Boolean).join(' · ') })]));
+    });
+    var area = h('div', { style: 'margin-top:18px' });
+    var pintar = function () {
+      area.innerHTML = '';
+      area.appendChild(h('h3', { texto: titulo }));
+      var g = h('div', { classe: 'escolha', style: 'grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:16px' });
+      ['Incluir', 'Excluir'].forEach(function (x) { g.appendChild(h('button', { type: 'button', 'aria-pressed': String(d.decisao === x), onclick: function () { d.decisao = x; pintar(); } }, [h('strong', { texto: x })])); });
+      area.appendChild(g);
+      if (d.decisao) {
+        area.appendChild(d.decisao === 'Incluir' ? opcoes(D.temas.map(function (t) { return t.tema; }), d.tema, function (x) { d.tema = x; pintar(); }, 'Tema') : opcoes(D.motivos, d.motivo, function (x) { d.motivo = x; pintar(); }, 'Motivo'));
+        var q = h('input', { type: 'text', classe: 'medio', id: 'quem-' + o.id }); q.value = d.quem; q.addEventListener('input', function () { d.quem = q.value; });
+        if (!D.eu.nome) area.appendChild(h('div', { classe: 'q', style: 'margin-top:16px' }, [h('label', { classe: 'q-t', for: 'quem-' + o.id, texto: 'Quem está decidindo?' }), q])); else area.appendChild(h('div', { style: 'height:16px' }));
+        area.appendChild(caixaNota(d, 'Nota (opcional)', 'nota-' + o.id));
+        area.appendChild(h('div', { id: 'erro-' + o.id }));
+        area.appendChild(h('button', { type: 'button', classe: 'btn pri', texto: 'Registrar decisão', onclick: function () {
+          travar(true); LS.setItem('repositorio.revisor', d.quem);
+          chamar('decidirRegistro', [chave, { id: o.id, decisao: d.decisao, tema: d.tema, motivo: d.motivo, quem: d.quem, nota: d.nota }], function (g2) { G = g2; desenhar(); window.scrollTo(0, 0); }, function (m) { travar(false); erroEm('erro-' + o.id, m); });
+        } }));
+      }
+    };
+    pintar();
+    c.appendChild(area);
+    return c;
+  }
+  function abaDesempate() {
+    tela.appendChild(h('h1', { texto: 'Decidir' }));
+    if (!G.divergencias.length && !G.temasADefinir.length) { tela.appendChild(h('div', { classe: 'cartao', texto: 'Nada esperando decisão agora.' })); return; }
+    if (G.divergencias.length) {
+      tela.appendChild(h('p', { classe: 'lead', texto: plural(G.divergencias.length, 'item com respostas diferentes, dúvida ou pedido de retirada.', 'itens com respostas diferentes, dúvida ou pedido de retirada.') + ' Sua decisão encerra o caso.' }));
+      G.divergencias.slice(0, 10).forEach(function (o) { tela.appendChild(cartaoDecisao(o, 'Sua decisão')); });
+      if (G.divergencias.length > 10) tela.appendChild(h('p', { classe: 'ajuda', texto: 'Mostrando 10. Os outros aparecem conforme você decide.' }));
+    }
+    if (G.temasADefinir.length) {
+      tela.appendChild(h('h2', { style: 'margin-top:30px', texto: 'Incluídos, mas falta fechar o tema' }));
+      G.temasADefinir.slice(0, 10).forEach(function (o) { tela.appendChild(cartaoDecisao(o, 'Confirme e escolha o tema')); });
+    }
+  }
+  function pct(x) { return Math.round(x * 100) + '%'; }
+  function abaAndamento() {
+    tela.appendChild(h('h1', { texto: 'Andamento' }));
+    var cols = ['Aguardando', 'Em treino', 'Divergência', 'Excluído', 'Incluído', 'Com ficha'];
+    cols = cols.filter(function (s) { return s !== 'Em treino' || G.treino; });
+    var tb = h('table', { classe: 'simples' }, [h('tr', {}, [h('th', { texto: 'Nível' }), h('th', { texto: 'Total' })].concat(cols.map(function (s) { return h('th', { texto: s }); })))]);
+    G.porNivel.forEach(function (n) { tb.appendChild(h('tr', {}, [h('td', { texto: n.nivel }), h('td', { texto: String(n.total) })].concat(cols.map(function (s) { return h('td', { texto: String(n.situacoes[s] || 0) }); })))); });
+    tela.appendChild(h('div', { classe: 'cartao' }, [h('h3', { texto: 'Onde está cada trabalho' }), h('div', { classe: 'rolar' }, [tb])]));
+
+    // treino
+    var tr = h('div', { classe: 'cartao' }, [h('h3', { texto: 'Treino' })]);
+    tr.appendChild(h('div', { id: 'erro-treino' }));
+    if (G.treino) {
+      tr.appendChild(h('p', { classe: 'q-d', texto: 'Treino aberto. Compare as respostas com a equipe e ajuste os critérios. Ao encerrar, as respostas passam a valer e as divergências vão para a aba Decidir.' }));
+      G.emTreino.forEach(function (o) {
+        tr.appendChild(h('div', { classe: 'linha-item' }, [h('div', {}, [h('b', { texto: o.titulo }), h('small', { texto: o.pareceres.map(function (p) { return p.avaliador + ' ' + p.decisao.toLowerCase(); }).join(', ') })])]));
+      });
+      if (!G.emTreino.length) tr.appendChild(h('p', { classe: 'ajuda', texto: 'Sem respostas diferentes até agora.' }));
+      tr.appendChild(h('button', { type: 'button', classe: 'btn pri', style: 'margin-top:12px', texto: 'Encerrar o treino', onclick: function () { travar(true); chamar('encerrarTreino', [chave], function (g) { G = g; desenhar(); }, function (m) { travar(false); erroEm('erro-treino', m); }); } }));
+    } else {
+      var n = h('input', { type: 'text', inputmode: 'numeric', id: 'nTreino', 'aria-label': 'Quantos trabalhos' }); n.value = '30';
+      tr.appendChild(h('p', { classe: 'q-d', texto: 'Separa alguns trabalhos de Pernambuco para todos avaliarem antes de começar. Enquanto o treino está aberto, a fila mostra só eles. Disponíveis: ' + G.podeTreinar + '.' }));
+      tr.appendChild(h('div', { classe: 'linha2' }, [n, h('button', { type: 'button', classe: 'btn', texto: 'Começar um treino', onclick: function () { travar(true); chamar('iniciarTreino', [chave, n.value], function (g) { G = g; desenhar(); }, function (m) { travar(false); erroEm('erro-treino', m); }); } })]));
+    }
+    tela.appendChild(tr);
+
+    // concordância
+    var k = G.concordancia, cc = h('div', { classe: 'cartao' }, [h('h3', { texto: 'A equipe responde do mesmo jeito?' })]);
+    if (!k.duplas) cc.appendChild(h('p', { classe: 'q-d', texto: 'Aparece quando houver trabalhos avaliados por duas pessoas.' }));
+    else {
+      cc.appendChild(h('p', { texto: 'Respostas iguais em ' + k.iguais + ' de ' + plural(k.duplas, 'trabalho', 'trabalhos') + ' (' + pct(k.iguais / k.duplas) + ').' }));
+      if (k.alfa !== null) cc.appendChild(h('p', { texto: 'Descontado o acaso, a concordância é ' + k.alfa.toFixed(2).replace('.', ',') + ' (alfa de Krippendorff; 1 é total, 0 é o acaso). ' +
+        (k.duplas < 20 ? 'Com menos de 20 trabalhos, esse número ainda oscila muito.' : k.alfa >= 0.8 ? 'É um valor alto.' : k.alfa >= 0.667 ? 'É aceitável para conclusões provisórias.' : 'É baixo: vale rever os critérios com a equipe.') }));
+    }
+    if (G.temas.sugeridos) cc.appendChild(h('p', { texto: 'Temas sugeridos aceitos: ' + G.temas.aceitos + ' de ' + G.temas.sugeridos + '. Se a maioria for trocada, ajuste os termos na aba Temas da planilha.' }));
+    tela.appendChild(cc);
+
+    var linhas = function (obj, tit) {
+      var ks = Object.keys(obj).sort(function (a, b) { return obj[b] - obj[a]; });
+      if (!ks.length) return;
+      var t = h('table', { classe: 'simples' }); ks.forEach(function (x) { t.appendChild(h('tr', {}, [h('td', { texto: x }), h('td', { texto: String(obj[x]) })])); });
+      tela.appendChild(h('div', { classe: 'cartao' }, [h('h3', { texto: tit }), t]));
+    };
+    linhas(G.motivos, 'Motivos de exclusão'); linhas(G.porAvaliador, 'Avaliações por código');
+    if (G.amostra) tela.appendChild(h('div', { classe: 'cartao' }, [h('h3', { texto: 'Amostra nacional' }), h('p', { texto: G.amostra.x + ' de ' + G.amostra.n + ' trabalhos conferidos são do tema (' + pct(G.amostra.p) + '). No panorama inteiro, a proporção deve ficar entre ' + pct(G.amostra.de) + ' e ' + pct(G.amostra.ate) + ' (95% de confiança).' })]));
+  }
+
+  // ?aba=fichas ou ?aba=desempate no endereço: a pessoa veio da página inicial
+  function comecar(l) { abaDoLink = (l && l.parameter && l.parameter.aba) || ''; if (chave) carregar(); else telaPortao(); }
+  if (google.script.url) google.script.url.getLocation(comecar); else comecar(null);
+}
+</script>
+</body>
+</html>

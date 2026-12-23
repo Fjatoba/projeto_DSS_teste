@@ -1,0 +1,1669 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  
+  <meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+  <title>Repositório da pesquisa (teste)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+// Versão de teste: no lugar do Google, a tela conversa com a página que a contém
+(function () {
+  var st = {}; try { st = JSON.parse(window.name || '{}'); } catch (e) {} var ls = st.ls || {}, n = 0, espera = {};
+  var mandar = function (m) { window.parent.postMessage(m, '*'); };
+  window.__SEM_DOWNLOAD = true; var avisos = {};
+  window.__SALVAR = function (nome, blob, avisa) { avisos[++n] = avisa; mandar({ salva: n, nome: nome, blob: blob }); };
+  window.addEventListener('message', function (e) { if (e.source === window.parent && e.data && avisos[e.data.salvou]) { if (e.data.erro) avisos[e.data.salvou](e.data.erro); delete avisos[e.data.salvou]; } });
+  Object.defineProperty(window, 'localStorage', { configurable: true, value: { getItem: function (k) { return k in ls ? ls[k] : null; }, setItem: function (k, v) { ls[k] = String(v); mandar({ ls: k, v: String(v) }); }, removeItem: function (k) { delete ls[k]; mandar({ ls: k, v: null }); } } });
+  window.addEventListener('message', function (e) { if (e.source !== window.parent || !e.data || !espera[e.data.resp]) return; var p = espera[e.data.resp]; delete espera[e.data.resp]; if (e.data.erro) p.falha(new Error(e.data.erro)); else p.ok(e.data.r); });
+  window.google = { script: { url: { getLocation: function (f) { setTimeout(function () { f({ parameter: st.param || {}, hash: '' }); }, 0); } }, get run() {
+    var ok = function () {}, falha = function () {}, p = new Proxy({}, { get: function (_, nome) {
+      if (nome === 'withSuccessHandler') return function (f) { ok = f; return p; }; if (nome === 'withFailureHandler') return function (f) { falha = f; return p; };
+      return function () { espera[++n] = { ok: ok, falha: falha }; mandar({ pede: n, fn: nome, args: JSON.parse(JSON.stringify(Array.prototype.slice.call(arguments))) }); }; } });
+    return p; } } };
+  document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href]'), h = a && a.getAttribute('href'); if (h && h.indexOf('https://endereco-do-repositorio.exemplo') === 0) { e.preventDefault(); mandar({ ir: h.slice(39) }); } });
+})();
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #eef3f2; --card: #ffffff; --ink: #17302f; --ink-2: #4f6463; --line: #d5e0de;
+      --pri: #0f6b6b; --pri-ink: #ffffff; --pri-soft: #e1f0ee; --pri-line: #9cc9c4;
+      --sel: #0f6b6b; --warn-bg: #fff4dc; --warn-ink: #6b4a00; --err: #b3261e; --err-bg: #fdecea;
+      --ok: #1d6b3a; --ok-bg: #e5f4ea; --focus: #f0a500;
+      /* nomes usados pela versão de teste */
+      --surface-0: var(--bg); --surface-1: var(--card); --border: var(--line); --text-primary: var(--ink); --text-secondary: var(--ink-2); --ok-fundo: var(--ok-bg); --accent: var(--pri);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:where(:not([data-theme=light])) {
+        color-scheme: dark;
+        --bg: #0e1a1a; --card: #162625; --ink: #e6f0ef; --ink-2: #a7bab8; --line: #2b4140;
+        --pri: #4fb8b0; --pri-ink: #062020; --pri-soft: #1c3735; --pri-line: #2f6461;
+        --sel: #4fb8b0; --warn-bg: #3a3018; --warn-ink: #f3d48a; --err: #ffb4ab; --err-bg: #3b1b18;
+        --ok: #a5dcb7; --ok-bg: #173323; --focus: #f0b429;
+      }
+    }
+    :root[data-theme=dark] {
+      color-scheme: dark;
+      --bg: #0e1a1a; --card: #162625; --ink: #e6f0ef; --ink-2: #a7bab8; --line: #2b4140;
+      --pri: #4fb8b0; --pri-ink: #062020; --pri-soft: #1c3735; --pri-line: #2f6461;
+      --sel: #4fb8b0; --warn-bg: #3a3018; --warn-ink: #f3d48a; --err: #ffb4ab; --err-bg: #3b1b18;
+      --ok: #a5dcb7; --ok-bg: #173323; --focus: #f0b429;
+    }
+    * { box-sizing: border-box; min-width: 0; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 Figtree, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow-x: clip; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    a { color: var(--pri); }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+    header.topo { background: var(--pri); color: var(--pri-ink); }
+    header.topo .in { max-width: 1180px; margin: 0 auto; padding: 14px 20px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    header.topo .marca { font-weight: 800; font-size: 19px; letter-spacing: -.01em; }
+    header.topo .sub { opacity: .85; font-size: 14px; }
+    header.topo .esp { flex: 1; }
+    header.topo button { background: transparent; border: 1px solid currentColor; color: inherit; border-radius: 999px; padding: 6px 14px; font-size: 14px; cursor: pointer; }
+
+    main { max-width: 1180px; margin: 0 auto; padding: 24px 20px 60px; }
+    .msg { border-radius: 12px; padding: 14px 16px; margin: 0 0 18px; white-space: pre-wrap; }
+    .msg.aviso { background: var(--warn-bg); color: var(--warn-ink); }
+    .msg.erro { background: var(--err-bg); color: var(--err); }
+    .msg.ok { background: var(--ok-bg); color: var(--ok); }
+    .escondido { display: none !important; }
+    .cartao { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px; margin-bottom: 18px; }
+    .ajuda { color: var(--ink-2); font-size: 14px; }
+    .abas { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .abas button { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+    .abas button[aria-selected=true] { background: var(--pri); border-color: var(--pri); color: var(--pri-ink); }
+
+    h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.1; margin: 0 0 8px; letter-spacing: -.02em; }
+    h2 { font-size: 26px; line-height: 1.15; margin: 0 0 6px; letter-spacing: -.01em; }
+    .lead { color: var(--ink-2); margin: 0 0 22px; max-width: 70ch; }
+
+    /* início */
+    .opcoes-inicio { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 8px; }
+    .op-inicio { text-align: left; background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 20px; cursor: pointer; display: grid; gap: 6px; align-content: start; min-height: 170px; transition: border-color .15s, transform .15s; }
+    .op-inicio:hover { border-color: var(--pri); transform: translateY(-2px); }
+    .op-inicio svg { width: 40px; height: 40px; color: var(--pri); }
+    .op-inicio strong { font-size: 19px; }
+    .op-inicio span { color: var(--ink-2); font-size: 15px; }
+
+    /* layout do fluxo */
+    .fluxo { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 24px; align-items: start; }
+    .trilha { position: sticky; top: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
+    .trilha .tt { font-weight: 700; font-size: 14px; color: var(--ink-2); margin: 4px 8px 10px; }
+    .trilha ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+    .trilha button { width: 100%; text-align: left; border: 0; background: transparent; border-radius: 10px; padding: 9px 10px; display: flex; gap: 10px; align-items: center; cursor: pointer; font-size: 15px; }
+    .trilha button:disabled { cursor: default; opacity: .55; }
+    .trilha .n { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; font-size: 13px; font-weight: 700; }
+    .trilha li.feito .n { background: var(--pri-soft); border-color: var(--pri-line); color: var(--pri); }
+    .trilha li.atual button { background: var(--pri-soft); font-weight: 700; }
+    .trilha li.atual .n { background: var(--pri); border-color: var(--pri); color: var(--pri-ink); }
+    .progresso { display: none; }
+    @media (max-width: 860px) {
+      .fluxo { grid-template-columns: minmax(0, 1fr); }
+      .trilha { display: none; }
+      .progresso { display: block; margin-bottom: 14px; }
+      .progresso .barra { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; }
+      .progresso .barra i { display: block; height: 100%; background: var(--pri); border-radius: 99px; }
+      .progresso .txt { font-size: 14px; color: var(--ink-2); margin-top: 6px; }
+      .passo .etapa { display: none; }
+    }
+
+    .passo { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: clamp(18px, 3vw, 32px); }
+    .passo .etapa { font-size: 14px; font-weight: 700; color: var(--pri); margin-bottom: 4px; }
+    .porque { background: var(--pri-soft); border-radius: 12px; padding: 12px 14px; margin: 0 0 24px; font-size: 15px; }
+    .resumo-erros { margin-bottom: 18px; }
+
+    /* perguntas */
+    .q { margin: 0 0 28px; }
+    .q-t { display: block; font-weight: 700; font-size: 18px; margin-bottom: 2px; }
+    .q-t .opc { font-weight: 500; font-size: 14px; color: var(--ink-2); margin-left: 6px; }
+    .q-d { color: var(--ink-2); font-size: 15px; margin: 0 0 10px; max-width: 70ch; }
+    .q-ex { color: var(--ink-2); font-size: 14px; margin: 6px 0 0; }
+    .q-ex b { font-weight: 600; color: var(--ink); }
+    .q-err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+    .q-err:empty { display: none; }
+    .q.invalida input[type=text], .q.invalida input[type=date], .q.invalida input[type=search], .q.invalida textarea, .q.invalida .cards, .q.invalida .chips, .q.invalida .checagem { outline: 2px solid var(--err); outline-offset: 3px; border-radius: 10px; }
+    details.saiba { margin-top: 8px; font-size: 15px; }
+    details.saiba summary { cursor: pointer; color: var(--pri); font-weight: 600; }
+    details.saiba div { padding: 8px 0 0 2px; color: var(--ink-2); }
+
+    input[type=text], input[type=url], input[type=date], input[type=password], input[type=search], textarea, select {
+      width: 100%; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--card); font-size: 16px;
+    }
+    textarea { min-height: 110px; resize: vertical; line-height: 1.5; }
+    input:focus, textarea:focus, select:focus { border-color: var(--pri); outline: none; box-shadow: 0 0 0 3px var(--pri-soft); }
+    .curto { max-width: 220px; }
+    .medio { max-width: 460px; }
+    .contador { font-size: 14px; color: var(--ink-2); text-align: right; margin-top: 4px; }
+    .contador.excedido { color: var(--err); font-weight: 700; }
+    .linha2 { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .linha2 input { width: 130px; }
+
+    /* cartões de escolha */
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+    .cards.pequenos { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+    @media (max-width: 600px) { .cards { gap: 8px; } .cards.pequenos { grid-template-columns: repeat(3, 1fr); } }
+    .pendencias { display: grid; gap: 10px; margin: 0 0 22px; }
+    .pend { display: flex; gap: 14px; align-items: flex-start; justify-content: space-between; padding: 14px 16px; border: 1px solid var(--linha); border-left: 4px solid var(--aviso, #b7791f); border-radius: 12px; background: var(--fundo-cartao, transparent); }
+    .pend .btn { flex: none; } @media (max-width: 600px) { .pend { display: block; } .pend .btn { margin-top: 12px; } }
+    .pend.corrigir { border-left-color: var(--err); }
+    .pend b { display: block; } .pend small { color: var(--ink-2); display: block; margin-top: 2px; }
+    .pend .nota { margin-top: 6px; font-size: 15px; }
+    .atalho { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 18px; padding: 12px 14px; border-radius: 12px; background: var(--pri-claro, rgba(15,107,107,.08)); }
+    .card-op { position: relative; text-align: left; border: 1.5px solid var(--line); background: var(--card); border-radius: 12px; padding: 12px 14px 12px 44px; cursor: pointer; min-height: 52px; display: grid; align-content: center; gap: 2px; }
+    .card-op:hover { border-color: var(--pri-line); }
+    .card-op::before { content: ""; position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--line); background: var(--card); }
+    .card-op.multi::before { border-radius: 5px; }
+    .card-op[aria-checked=true] { border-color: var(--sel); background: var(--pri-soft); box-shadow: inset 0 0 0 1px var(--sel); }
+    .card-op[aria-checked=true]::before { border-color: var(--sel); background: var(--sel); box-shadow: inset 0 0 0 3px var(--card); }
+    .card-op.multi[aria-checked=true]::before { box-shadow: none; background: var(--sel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3 3 7-7' stroke='white' stroke-width='2.4' fill='none'/%3E%3C/svg%3E") center/12px no-repeat; }
+    .card-op b { font-weight: 600; font-size: 16px; }
+    .card-op small { color: var(--ink-2); font-size: 14px; line-height: 1.35; }
+    .card-op[aria-disabled=true] { opacity: .45; cursor: not-allowed; }
+
+    /* palavras-chave */
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; border: 1.5px solid var(--line); border-radius: 10px; padding: 8px; background: var(--card); }
+    .chip { display: inline-flex; gap: 6px; align-items: center; background: var(--pri-soft); border: 1px solid var(--pri-line); border-radius: 999px; padding: 4px 6px 4px 12px; font-size: 15px; }
+    .chip button { border: 0; background: transparent; cursor: pointer; font-size: 18px; line-height: 1; padding: 0 4px; color: var(--ink-2); }
+    .chips input { border: 0 !important; box-shadow: none !important; flex: 1 1 180px; padding: 6px; width: auto; }
+    .sugestoes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; align-items: center; }
+    .sugestoes button { border: 1px dashed var(--pri-line); background: transparent; border-radius: 999px; padding: 4px 12px; font-size: 14px; cursor: pointer; }
+    .sugestoes button:hover { background: var(--pri-soft); }
+
+    /* arquivo */
+    .soltar { display: block; border: 2px dashed var(--pri-line); border-radius: 14px; padding: 22px; text-align: center; background: var(--pri-soft); cursor: pointer; }
+    .soltar.cheio { border-style: solid; text-align: left; }
+    .soltar input { display: none; }
+
+    /* blocos repetíveis */
+    .bloco { border: 1.5px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 16px; background: var(--bg); }
+    .bloco-cab { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .bloco-cab strong { font-size: 18px; }
+    .bloco .q { margin-bottom: 20px; }
+    .explica { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .explica > div { border-radius: 12px; padding: 12px 14px; border: 1px solid var(--line); background: var(--card); font-size: 15px; }
+    .explica b { display: block; margin-bottom: 4px; }
+
+    /* botões */
+    .btn { border-radius: 12px; padding: 12px 20px; border: 1.5px solid var(--line); background: var(--card); cursor: pointer; font-weight: 600; font-size: 16px; min-height: 48px; }
+    .btn.pri { background: var(--pri); border-color: var(--pri); color: var(--pri-ink); }
+    .btn.leve { border-style: dashed; border-color: var(--pri-line); color: var(--pri); background: transparent; }
+    .btn.link { border: 0; background: transparent; color: var(--pri); padding: 6px 0; min-height: 0; }
+    .btn:disabled { opacity: .6; cursor: wait; }
+    .nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; padding-top: 18px; border-top: 1px solid var(--line); flex-wrap: wrap; align-items: center; }
+    .nav .salvo { font-size: 14px; color: var(--ink-2); }
+
+    /* revisão */
+    .rev-grupo { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; }
+    .rev-grupo .cab { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .rev-grupo dl { display: grid; grid-template-columns: minmax(120px, 34%) 1fr; gap: 4px 12px; margin: 0; font-size: 15px; }
+    .rev-grupo dt { color: var(--ink-2); }
+    .rev-grupo dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .checagem label { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; font-size: 16px; cursor: pointer; }
+    .checagem input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--pri); flex: none; }
+
+    .sucesso { text-align: center; padding: 40px 24px; }
+    .sucesso .ic { width: 72px; height: 72px; border-radius: 50%; background: var(--ok-bg); color: var(--ok); display: grid; place-items: center; margin: 0 auto 14px; }
+    .codigo { display: inline-block; font-size: 30px; font-weight: 800; letter-spacing: .02em; background: var(--pri-soft); border-radius: 12px; padding: 6px 16px; margin: 6px 0 12px; }
+    .acoes-fim { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+    .carregando { text-align: center; padding: 60px; color: var(--ink-2); }
+    .lista-fontes { display: grid; gap: 8px; max-height: 360px; overflow-y: auto; margin-top: 10px; }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+    @media (max-width: 600px) { .rev-grupo dl { grid-template-columns: 1fr; } .rev-grupo dt { margin-top: 6px; } header.topo .desc { display: none; } }
+  </style>
+  <style>
+  /* Menu, ajuda e tour: comuns a todas as telas. Cada tela chama menuGeral() quando os dados chegam. */
+  .marca a { color: inherit; text-decoration: none; }
+  #menuGeral { display: flex; gap: 2px; margin: 0 4px; }
+  #menuGeral a { color: inherit; text-decoration: none; padding: 7px 11px; border-radius: 8px; font-size: 16px; white-space: nowrap; }
+  #menuGeral a:hover { background: rgba(255, 255, 255, .14); }
+  #menuGeral a[aria-current=page] { background: rgba(255, 255, 255, .2); font-weight: 700; }
+  #conta { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+  #conta .nome { max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #conta button, #conta a { background: transparent; border: 1px solid currentColor; color: inherit; border-radius: 999px; padding: 6px 13px; font: inherit; line-height: 1.4; cursor: pointer; text-decoration: none; white-space: nowrap; }
+  @media (max-width: 1480px) { #geradoEm { display: none; } }
+  @media (max-width: 1150px) { #menuGeral { order: 9; flex-basis: 100%; margin: 0 -8px; } }
+  @media (max-width: 700px) {
+    #menuGeral { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 0; }
+    #menuGeral a { padding: 8px 2px; font-size: 14.5px; letter-spacing: -.01em; text-align: center; background: rgba(255, 255, 255, .08); }
+    #conta .nome, #geradoEm, header.topo #recarregar { display: none; } #conta button, #conta a { padding: 6px 11px; }
+    header.topo .marca, #barra b { font-size: 17px !important; }
+    header.topo .in { padding: 12px 16px !important; gap: 8px 10px !important; }
+  }
+
+  header.topo, #barra { background: #0f6b6b !important; color: #fff !important; } header.topo .in { max-width: 1500px !important; }
+  body.publica header.topo .in { max-width: 1180px !important; }
+  #tourFoco { position: fixed; z-index: 90; border-radius: 12px; box-shadow: 0 0 0 3px #f0a500, 0 0 0 9999px rgba(8, 24, 24, .62); pointer-events: none; }
+  #tourFundo { position: fixed; inset: 0; z-index: 89; }
+  #tourCartao { position: fixed; z-index: 91; width: min(400px, calc(100vw - 24px)); background: #fff; color: #17302f; border-radius: 14px; padding: 20px; font: 17px/1.5 Figtree, system-ui, sans-serif; box-shadow: 0 10px 40px rgba(0, 0, 0, .3); }
+  #tourCartao h2 { font-size: 21px; line-height: 1.2; margin: 0 0 8px; color: inherit; }
+  #tourCartao p { margin: 0 0 16px; }
+  #tourCartao .conta { font-size: 14px; color: #4f6463; margin: 0 0 6px; }
+  #tourCartao .pe { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
+  #tourCartao button, #tourCartao .pe a { font: inherit; font-size: 16px; font-weight: 600; border-radius: 10px; padding: 10px 16px; border: 1.5px solid #d5e0de; background: #fff; color: #17302f; cursor: pointer; text-decoration: none; }
+  #tourCartao .seguir { background: #0f6b6b; border-color: #0f6b6b; color: #fff; }
+  #tourCartao .fechar { border: 0; padding: 10px 4px; color: #0f6b6b; }
+  #menuGeral a { display: inline-flex; gap: 7px; align-items: center; } .icone { flex: none; }
+  #etapa { background: #e1f0ee; color: #17302f; font: 16px/1.4 Figtree, system-ui, sans-serif; } #etapa > div { max-width: 1440px; margin: 0 auto; padding: 10px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+  #etapa ol { list-style: none; display: flex; align-items: center; margin: 0; padding: 0; } #etapa li { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #fff; color: #4f6463; border: 1.5px solid #b5cfcb; } #etapa li + li { margin-left: 18px; position: relative; } #etapa li + li::before { content: ""; position: absolute; right: 31px; width: 18px; height: 2px; background: #b5cfcb; }
+  #etapa li.feito { color: #0f6b6b; border-color: #0f6b6b; } #etapa li.aqui { background: #0f6b6b; border-color: #0f6b6b; color: #fff; width: 40px; height: 40px; } #etapa li.aqui::before { right: 39px !important; }
+  #etapa p { margin: 0; flex: 1 1 380px; } #etapa p b { font-weight: 700; }
+  #etapa button { font: inherit; font-weight: 600; display: inline-flex; gap: 7px; align-items: center; border: 1.5px solid #0f6b6b; background: #fff; color: #0f6b6b; border-radius: 10px; padding: 6px 13px; cursor: pointer; min-height: 40px; } #etapa button.nova { background: #0f6b6b; color: #fff; }
+  @media (max-width: 700px) { #etapa > div { padding: 10px 14px; } #etapa p { flex-basis: 100%; font-size: 15px; order: 3; } #etapa ol { flex: 1; } #etapa li { width: 26px; height: 26px; } #etapa li svg { width: 14px; height: 14px; } #etapa li.aqui { width: 34px; height: 34px; } #etapa li.aqui svg { width: 18px; height: 18px; } #etapa li + li { margin-left: 11px; } #etapa li + li::before { right: 25px; width: 11px; } #etapa li.aqui::before { right: 33px !important; } #menuGeral a { justify-content: center; gap: 5px; } #menuGeral a .icone { width: 16px; height: 16px; } }
+</style>
+<script>
+  /** Ícones de traço, iguais em todas as telas. */
+  var ICONES = {
+    casa: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
+    enviar: '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v5h16v-5"/>',
+    triar: '<path d="M4 5h16l-6 8v6l-4 2v-8z"/>',
+    ficha: '<path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 7h3"/>',
+    revisar: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5.5-6"/>',
+    quadro: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/>',
+    analise: '<path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12.500 16V8M17 16v-6"/>',
+    ajuda: '<circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.600 2.600 0 1 1 3.700 2.500c-.8.4-1.200.9-1.200 1.800M12 17v.2"/>',
+    lugar: '<path d="M12 21s7-6.500 7-12a7 7 0 0 0-14 0c0 5.500 7 12 7 12z"/><circle cx="12" cy="9" r="2.500"/>',
+    calendario: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    barras: '<path d="M4 6h14M4 12h9M4 18h5"/>',
+    pontos: '<circle cx="6" cy="7" r="2.500"/><circle cx="18" cy="6" r="2.500"/><circle cx="13" cy="17" r="3"/><path d="M8.500 7l7-.8M7 9.300l4.500 5.300M17 8.300L14.300 14"/>',
+    pessoas: '<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6"/><path d="M16 5a3.500 3.500 0 0 1 0 6.500M18 14.500c2.300.8 3.500 2.700 3.500 5.500"/>',
+    pessoa: '<circle cx="12" cy="8" r="4"/><path d="M4.500 21c0-4.500 3.500-7 7.500-7s7.500 2.500 7.500 7"/>',
+    texto: '<path d="M4 6V4h16v2M12 4v16M9 20h6"/>',
+    olho: '<path d="M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    mao: '<path d="M5 3l5 17 2.500-7L19.500 10.500z"/>',
+    alerta: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.2"/>',
+    ajustes: '<path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.500"/><circle cx="10" cy="17" r="2.500"/>',
+    baixar: '<path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 20h16"/>',
+    cheia: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+    cima: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M12 21v-5M9.500 18.500L12 21l2.500-2.500" />',
+    frente: '<path d="M3 19h18M6 19V9M12 19V5M18 19v-7"/>',
+    girar: '<path d="M20 12a8 8 0 1 1-2.500-5.800"/><path d="M20 3v4h-4"/>',
+    voltar: '<path d="M4 9h11a5 5 0 0 1 0 10H8"/><path d="M8 5L4 9l4 4"/>',
+    cadeado: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+    busca: '<circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/>',
+    sim: '<path d="M4 12.500l5.500 5.500L20 7"/>',
+    nao: '<path d="M6 6l12 12M18 6L6 18"/>',
+    seta: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    tocar: '<path d="M7 4l13 8-13 8z"/>',
+    livro: '<path d="M12 6c-2-2-5-2-9-2v15c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2zM12 6v15"/>'
+  };
+  function icone(n, t) { return '<svg class="icone" width="' + (t || 20) + '" height="' + (t || 20) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONES[n] || '') + '</svg>'; }
+
+  /** O caminho de cada documento. As telas mostram em que etapa a pessoa está. */
+  var ETAPAS = [
+    { ic: 'enviar', nome: 'Reunir', quem: 'Bolsistas e coordenação', frase: 'Trazer leis, documentos e estudos para o repositório.' },
+    { ic: 'triar', nome: 'Triar', quem: 'Bolsistas, em dupla', frase: 'Decidir o que entra na pesquisa. Duas pessoas respondem, sem ver a resposta uma da outra.' },
+    { ic: 'ficha', nome: 'Registrar', quem: 'Bolsistas', frase: 'Preencher a ficha do que foi aceito: resumo, trechos e números.' },
+    { ic: 'revisar', nome: 'Revisar', quem: 'Coordenação', frase: 'A coordenação resolve as dúvidas e confere as fichas prontas.' },
+    { ic: 'analise', nome: 'Analisar', quem: 'Toda a equipe', frase: 'Consultar o que foi reunido e ver o conjunto em gráficos, mapas e redes.' }
+  ];
+  function etapaDe(tela, par) { par = par || {}; if (tela === 'enviar' || tela === 'buscar') return 0; if (tela === 'triagem') return par.aba === 'fichas' ? 2 : par.aba === 'desempate' ? 3 : 1; if (tela === 'fichas') return 2; if (tela === 'painel' && par.situacao === 'revisar') return 3; return 4; }
+  function faixaDeEtapa(tela, i, url, papel) {
+    var v = document.getElementById('etapa'), topo = document.querySelector('header.topo, #barra'); if (v) v.remove(); var e = document.createElement('div'), t = ETAPAS[i]; e.id = 'etapa';
+    e.innerHTML = '<div><ol aria-hidden="true">' + ETAPAS.map(function (x, k) { return '<li class="' + (k < i ? 'feito' : k === i ? 'aqui' : '') + '" title="' + x.nome + '">' + icone(x.ic, k === i ? 21 : 17) + '</li>'; }).join('') + '</ol><p><b>Etapa ' + (i + 1) + ' de 5: ' + t.nome + '.</b> ' + t.frase + '</p><button type="button">' + icone('tocar', 16) + 'Como funciona</button></div>';
+    var b = e.querySelector('button'); if (!lembrar('repositorio.tour.' + tela)) b.className = 'nova'; b.addEventListener('click', function () { b.className = ''; tour(tela, url, papel); }); topo.parentNode.insertBefore(e, topo.nextSibling);
+  }
+
+  /** Guarda leve no navegador; se estiver bloqueado, a tela segue funcionando. */
+  function lembrar(k, v) { try { if (v === undefined) return window.localStorage.getItem(k); if (v === null) window.localStorage.removeItem(k); else window.localStorage.setItem(k, v); } catch (e) { /* sem memória no navegador */ } return null; }
+
+  /** atual: 'inicio', 'buscar', 'enviar', 'triagem', 'fichas', 'painel' ou 'analises'. As análises mostram temas sugeridos, por isso só a coordenação vê o link; as buscas também são dela. */
+  function menuGeral(atual, url, papel, eu) {
+    var n = document.getElementById('menuGeral'); if (!n) return; n.textContent = ''; eu = eu || {};
+    var link = function (p) { return url + (p === 'inicio' ? '' : '?p=' + p); };
+    var no = function (tag, a, pai) { var e = document.createElement(tag); Object.keys(a).forEach(function (k) { if (k === 'textContent') e.textContent = a[k]; else e.setAttribute(k, a[k]); }); pai.appendChild(e); return e; };
+    [['inicio', 'Início', 'casa'], ['buscar', 'Buscar', 'busca'], ['enviar', 'Enviar', 'enviar'], ['triagem', 'Triagem', 'triar'], ['fichas', 'Fichas', 'ficha'], ['painel', 'Quadro geral', 'quadro'], ['analises', 'Análises', 'analise']].forEach(function (x) {
+      if ((x[0] === 'analises' || x[0] === 'buscar') && papel !== 'coordenacao') return;
+      var a = no('a', { textContent: x[1], href: link(x[0]), target: '_top' }, n);
+      a.insertAdjacentHTML('afterbegin', icone(x[2], 18));
+      if (x[0] === atual) a.setAttribute('aria-current', 'page');
+    });
+    var c = document.getElementById('conta') || no('div', { id: 'conta' }, n.parentNode); c.textContent = '';
+    if (eu.nome) no('span', { 'class': 'nome', textContent: eu.nome, title: eu.nome + (eu.codigo ? ', código ' + eu.codigo : '') }, c);
+    no('button', { type: 'button', id: 'btAjuda', textContent: 'Ajuda', title: 'Ver como esta tela funciona' }, c).addEventListener('click', function () { tour(atual, url, papel); });
+    no('a', { id: 'btSair', textContent: 'Sair', href: link('inicio'), target: '_top' }, c).addEventListener('click', function () { ['chave', 'coletor', 'revisor'].forEach(function (k) { lembrar('repositorio.' + k, null); }); });
+    if (eu.codigo) lembrar('repositorio.coletor', eu.codigo);
+    if (menuGeral.pronto) return; menuGeral.pronto = true;
+    var abrir = function (l) {
+      if (atual !== 'inicio') faixaDeEtapa(atual, etapaDe(atual, l && l.parameter), url, papel);
+      if (l && l.parameter && l.parameter.tour) { setTimeout(function () { tour(atual, url, papel, true); }, 500); return; }
+    };
+    if (window.google && google.script && google.script.url) google.script.url.getLocation(abrir); else abrir(null);
+  }
+
+  /** Pede o arquivo ao servidor e baixa no computador. A pasta do Drive continua fechada. */
+  function baixarArquivo(chave, id, botao) {
+    var antes = botao.textContent, fim = function (t) { botao.disabled = false; botao.textContent = t; if (t !== antes) setTimeout(function () { botao.textContent = antes; }, 5000); };
+    botao.disabled = true; botao.textContent = 'Buscando…';
+    google.script.run.withSuccessHandler(function (r) {
+      if (window.__SEM_DOWNLOAD) return fim('Na versão de teste não dá para baixar');
+      var b = atob(r.base64), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([u], { type: r.tipo })); a.download = r.nome; document.body.appendChild(a); a.click(); a.remove(); fim(antes);
+    }).withFailureHandler(function (e) { fim(String(e && e.message || e).replace(/^(Error|Exception): /, '').slice(0, 90)); }).getArquivo(chave, id);
+  }
+
+  // ------------------------------------------------------------ tour
+  // Cada passo: [o que destacar, título, texto, papel (vazio = todos)]. Passo cujo alvo não está na tela é pulado.
+  var TOUR = {
+    inicio: [
+      ['', 'Bem-vindo ao repositório', 'Aqui a equipe reúne documentos e estudos sobre a violência sexual contra crianças e adolescentes em Pernambuco. Em poucos passos você conhece o caminho.'],
+      ['#proximo', 'Seu próximo passo', 'A ferramenta escolhe por você o que é mais urgente. Na dúvida, comece por aqui.'],
+      ['#tarefas', 'O caminho de cada documento', 'São cinco etapas, sempre nesta ordem. O número mostra quantos itens esperam em cada uma.'],
+      ['#menuGeral', 'O menu', 'Leva direto a cada tela. Em todas elas, uma faixa no alto diz em que etapa você está.'],
+      ['#consultas', 'Enviar e consultar', 'Tem um PDF ou um Word? Envie e a ferramenta lê o arquivo para você. Para procurar algo, abra o quadro geral.'],
+      ['#pessoas', 'Pessoas e acessos', 'Aqui a coordenação cria a chave de cada pessoa. Se alguém sair da equipe, é só desligar o acesso.', 'coordenacao'],
+      ['#btAjuda', 'Ajuda em qualquer tela', 'Este botão explica a tela em que você está. Pode rever quantas vezes quiser.']
+    ],
+    buscar: [
+      ['#garantia', 'Pode buscar sem medo', 'Uma busca nova só acrescenta. O que a equipe já avaliou continua como está.'],
+      ['#termos-tema', 'Escolha as palavras', 'A ferramenta já traz os termos do protocolo. Tire no x, ou escreva outro e aperte Enter.'],
+      ['[role=radiogroup]', 'Pernambuco ou Brasil', 'Em Pernambuco, tudo o que é novo vai para a triagem. No Brasil são milhares, por isso vai uma amostra sorteada.'],
+      ['#btBuscar', 'Buscar', 'A ferramenta consulta as bases, tira os repetidos e mostra só o que é novo. Você confere antes de enviar.'],
+      ['#historico', 'Levantamentos já feitos', 'Cada busca fica registrada com data e termos. Dá para refazer uma busca antiga com um clique.']
+    ],
+    enviar: [
+      ['#soltar', 'Escolha um ou vários arquivos', 'Pode arrastar para cá. A ferramenta lê o texto no seu computador, antes de guardar qualquer coisa.'],
+      ['#cuidado', 'O cuidado mais importante', 'Não envie nada que identifique uma vítima, a família dela ou um suposto agressor. A ferramenta avisa quando acha CPF ou número de processo, mas não percebe tudo.'],
+      ['#comoFunciona', 'Você tem a última palavra', 'A ferramenta sugere tipo, título, ano e tema. Ela erra. Você confere, corrige e só então envia.']
+    ],
+    triagem: [
+      ['.abas-topo', 'As partes da triagem', 'Avaliar mostra um trabalho por vez. Fichas a preencher traz o que já foi aceito.'],
+      ['.obra', 'Leia o título e o resumo', 'Basta isso para decidir. Se não houver resumo, abra o original.'],
+      ['#pergunta', 'Entra na pesquisa?', 'Incluir, excluir ou dúvida. Duas pessoas avaliam cada trabalho, sem ver a resposta uma da outra. Se discordarem, a coordenação decide.'],
+      ['.abas-topo [data-aba=desempate]', 'Decidir', 'Aqui ficam as respostas diferentes e as dúvidas. A sua decisão encerra o caso.', 'coordenacao']
+    ],
+    fichas: [
+      ['.opcoes-inicio', 'Escolha o que vai registrar', 'O formulário faz uma pergunta por vez e explica cada campo. Pode parar quando quiser: o rascunho fica salvo neste navegador.'],
+      ['.atalho', 'O caminho mais curto', 'O que passou pela triagem já abre com título, autoria e ano preenchidos. Está em Triagem, em Fichas a preencher.'],
+      ['.pendencias', 'Fichas para corrigir', 'Quando a coordenação devolve uma ficha, ela aparece aqui com o que precisa mudar.']
+    ],
+    painel: [
+      ['#filtros', 'Procure por qualquer palavra', 'A busca olha título, autoria, resumo e DOI. Ao lado, você filtra por tipo, tema, município ou ano.'],
+      ['#situacoes', 'Em que pé está cada um', 'Clique em uma situação para ver só aqueles trabalhos.'],
+      ['#quadro thead', 'Todos os trabalhos', 'Clique no nome de uma coluna para ordenar. Clique em um título para ler o resumo e ver os detalhes.'],
+      ['#abas', 'Gráficos e indicadores', 'Resumem as fichas já preenchidas e acompanham os filtros.'],
+      ['#baixarCsv', 'Leve para o Excel', 'Baixa exatamente o que está na tela, com os filtros aplicados.']
+    ],
+    analises: [
+      ['#figuras', 'Comece por uma pergunta', 'Cada cartão responde a uma: onde, quando, quantos, quais se parecem, quem publica junto e com que palavras.'],
+      ['#conjuntos', 'De quais trabalhos falar', 'Toda a busca, só os que citam Pernambuco ou só os aceitos na triagem. Para o relatório, valem os aceitos.'],
+      ['#fig', 'Mexa na figura', 'Em 3D, arraste para girar. Use os botões + e − para aproximar. Clique em uma parte e a lista de trabalhos acompanha.'],
+      ['#ferr', 'Mude o que ela mostra', 'Troque entre 2D e 3D e escolha pelo que colorir: objetivo, tema, tipo ou período.'],
+      ['.acoes', 'Entenda, ajuste e baixe', 'Como ler explica a figura. Personalizar muda título, cores e nomes. Baixar gera imagem, desenho editável ou planilha.']
+    ]
+  };
+  var CAMINHO = { inicio: ['enviar', 'Enviar'], buscar: ['enviar', 'Enviar'], enviar: ['triagem', 'Triagem'], triagem: ['fichas', 'Fichas'], fichas: ['painel', 'Quadro geral'] };
+
+  function visivel(sel) { if (!sel) return null; var e = document.querySelector(sel); return e && e.getClientRects().length ? e : null; }
+
+  /** completo: a pessoa está fazendo o tour inteiro, de tela em tela. */
+  function tour(tela, url, papel, completo) {
+    if (document.getElementById('tourCartao')) return;
+    lembrar('repositorio.tour.' + tela, 'visto');
+    var passos = (TOUR[tela] || []).filter(function (p) { return (!p[3] || p[3] === papel) && (!p[0] || visivel(p[0])); });
+    if (!passos.length) passos = [['', 'Nada para mostrar agora', 'Esta tela ganha conteúdo conforme o trabalho anda.']];
+    var i = 0, volta = document.activeElement, fundo = document.createElement('div'), foco = document.createElement('div'), cartao = document.createElement('div');
+    fundo.id = 'tourFundo'; foco.id = 'tourFoco'; cartao.id = 'tourCartao'; cartao.setAttribute('role', 'dialog'); cartao.setAttribute('aria-modal', 'true'); cartao.setAttribute('aria-labelledby', 'tourTit');
+    document.body.appendChild(fundo); document.body.appendChild(foco); document.body.appendChild(cartao);
+    function fechar() { [fundo, foco, cartao].forEach(function (e) { e.remove(); }); document.removeEventListener('keydown', tecla, true); window.removeEventListener('resize', posicionar); window.removeEventListener('scroll', posicionar, true); if (volta && volta.focus) volta.focus({ preventScroll: true }); }
+    function posicionar() {
+      var alvo = visivel(passos[i][0]), W = document.documentElement.clientWidth, A = window.innerHeight, cw = cartao.offsetWidth, ch = cartao.offsetHeight;
+      if (!alvo) { foco.style.cssText = 'left:50%;top:50%;width:0;height:0'; cartao.style.left = (W - cw) / 2 + 'px'; cartao.style.top = Math.max(12, (A - ch) / 2) + 'px'; return; }
+      var r = alvo.getBoundingClientRect(), t = Math.max(r.top - 6, 4), b = Math.min(r.bottom + 6, A - 4), e = Math.max(r.left - 6, 4), d = Math.min(r.right + 6, W - 4);
+      foco.style.cssText = 'left:' + e + 'px;top:' + t + 'px;width:' + (d - e) + 'px;height:' + Math.max(b - t, 0) + 'px';
+      var topo = b + 14 + ch < A ? b + 14 : t - ch - 14 > 0 ? t - ch - 14 : A - ch - 12;
+      cartao.style.top = topo + 'px'; cartao.style.left = Math.min(Math.max(e, 12), W - cw - 12) + 'px';
+    }
+    function mostrar() {
+      var p = passos[i], ult = i === passos.length - 1, prox = completo && ult && (tela === 'inicio' && papel === 'coordenacao' ? ['buscar', 'Buscar'] : CAMINHO[tela]), alvo = visivel(p[0]);
+      cartao.innerHTML = '<p class="conta"></p><h2 id="tourTit"></h2><p class="txt"></p><div class="pe"><button type="button" class="fechar"></button><span></span></div>';
+      cartao.querySelector('.conta').textContent = passos.length > 1 ? (i + 1) + ' de ' + passos.length : '';
+      cartao.querySelector('h2').textContent = p[1]; cartao.querySelector('.txt').textContent = p[2];
+      var pe = cartao.querySelector('.pe span'), sai = cartao.querySelector('.fechar');
+      sai.textContent = ult && !prox ? 'Rever' : 'Sair do tour'; sai.addEventListener('click', function () { if (ult && !prox) { i = 0; mostrar(); } else fechar(); });
+      if (i) { var v = document.createElement('button'); v.type = 'button'; v.textContent = 'Voltar'; v.style.marginRight = '8px'; v.addEventListener('click', function () { i--; mostrar(); }); pe.appendChild(v); }
+      var s = document.createElement(prox ? 'a' : 'button'); s.className = 'seguir';
+      if (prox) { s.href = url + '?p=' + prox[0] + '&tour=1'; s.target = '_top'; s.textContent = 'Ir para ' + prox[1]; }
+      else { s.type = 'button'; s.textContent = ult ? 'Entendi' : 'Continuar'; s.addEventListener('click', function () { if (ult) fechar(); else { i++; mostrar(); } }); }
+      pe.appendChild(s);
+      if (alvo) { var r = alvo.getBoundingClientRect(); if (r.top < 0 || r.top > window.innerHeight * .6) alvo.scrollIntoView({ block: r.height > window.innerHeight * .5 ? 'start' : 'center' }); }
+      posicionar(); s.focus({ preventScroll: true });
+    }
+    function tecla(e) {
+      if (e.key === 'Escape') { e.preventDefault(); fechar(); }
+      else if (e.key === 'ArrowRight' && i < passos.length - 1) { i++; mostrar(); } else if (e.key === 'ArrowLeft' && i) { i--; mostrar(); }
+      else if (e.key === 'Tab') { var f = cartao.querySelectorAll('button,a'), a = document.activeElement; if (e.shiftKey && a === f[0]) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && a === f[f.length - 1]) { e.preventDefault(); f[0].focus(); } }
+    }
+    document.addEventListener('keydown', tecla, true); window.addEventListener('resize', posicionar); window.addEventListener('scroll', posicionar, true);
+    mostrar();
+  }
+</script>
+
+</head>
+<body>
+  <header class="topo"><div class="in">
+    <span class="marca">Repositório da pesquisa</span>
+    <nav id="menuGeral" aria-label="Telas"></nav>
+    <span class="esp"></span>
+    <span id="quem" class="sub"></span>
+    <button id="btInicio" type="button" class="escondido">Sair da ficha</button>
+  </div></header>
+  <main>
+    <div id="tela"><div class="carregando">Carregando…</div></div>
+  </main>
+
+<script>
+{
+  'use strict';
+  // localStorage pode estar bloqueado (navegação anônima): não deixa a página quebrar
+  var memoria = {};
+  var LS = {
+    getItem: function (k) { try { return window.localStorage.getItem(k); } catch (e) { return memoria[k] || null; } },
+    setItem: function (k, v) { try { window.localStorage.setItem(k, v); } catch (e) { memoria[k] = String(v); } },
+    removeItem: function (k) { try { window.localStorage.removeItem(k); } catch (e) { delete memoria[k]; } }
+  };
+  var CHAVE_LS = 'repositorio.chave';
+  var RASCUNHO_LS = 'repositorio.v2.rascunho';
+  var COLETOR_LS = 'repositorio.coletor';
+  var ORGAO_LS = 'repositorio.ultimoOrgao';
+  var chave = LS.getItem(CHAVE_LS) || '';
+  var D = null;          // dados do servidor: listas, buscas, fontes
+  var E = null;          // a ficha em preenchimento
+  var arquivoSel = null; // arquivo escolhido (não vai para o rascunho)
+  var tela = document.getElementById('tela');
+
+  // ------------------------------------------------------------ utilidades
+  function h(tag, a, filhos) {
+    var e = document.createElement(tag);
+    if (a) Object.keys(a).forEach(function (k) {
+      var v = a[k];
+      if (v === null || v === undefined || v === false) return;
+      if (k === 'texto') e.textContent = v;
+      else if (k === 'classe') e.className = v;
+      else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), v);
+      else e.setAttribute(k, v === true ? '' : v);
+    });
+    (filhos || []).forEach(function (f) { if (f !== null && f !== undefined && f !== false) e.appendChild(typeof f === 'string' ? document.createTextNode(f) : f); });
+    return e;
+  }
+  function hoje() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function palavras(s) { s = String(s || '').trim(); return s ? s.split(/\s+/).length : 0; }
+  function vazio(v) { return v === undefined || v === null || String(v).trim() === ''; }
+  function semAcento(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+  function lista(nome) { return (D && D.listas[nome]) || []; }
+  function chamar(fn, args, ok, falha) {
+    var r = google.script.run.withSuccessHandler(ok).withFailureHandler(function (e) {
+      var m = (e && e.message) ? e.message : String(e);
+      if (m.indexOf('CHAVE_INVALIDA') !== -1) { LS.removeItem(CHAVE_LS); chave = ''; telaPortao('Chave inválida. Confira com a coordenação.'); return; }
+      falha(m);
+    });
+    r[fn].apply(r, args);
+  }
+  var DESENHOS = {
+    doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h6"/></svg>',
+    bib: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6.5A2.5 2.5 0 0 0 4 21.5"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H19"/></svg>',
+    busca: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+    comp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h4v4c0 3-2 4-4 5M15 7h4v4c0 3-2 4-4 5"/></svg>',
+    ok: '<svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+  };
+
+  // ------------------------------------------------------------ explicação de cada opção das listas
+  // Termos novos que a coordenação incluir na aba Listas aparecem sem explicação até serem descritos aqui.
+  var DESC = {
+    TipoDoc: {
+      'Legislação': 'Leis e códigos (ex.: ECA, Lei 13.431/2017)', 'Decreto': 'Ato do governo que regulamenta uma lei',
+      'Portaria': 'Ato de ministério ou secretaria', 'Resolução': 'Decisão de conselho (CONANDA, CEDCA)',
+      'Plano/Política': 'Planos, programas, políticas', 'Relatório técnico ou de gestão': 'Relatório de órgão ou serviço',
+      'Boletim epidemiológico': 'Boletim com dados de notificação', 'Nota técnica': 'Orientação técnica de órgão público',
+      'Ata de reunião': 'Registro de reunião de conselho, comissão, rede', 'Correspondência/ofício': 'Ofícios, memorandos, cartas',
+      'Caderneta/diário': 'Cadernos de registro de serviços', 'Registro de atendimento (anonimizado)': 'Só sem nenhum dado pessoal',
+      'Material de campanha': 'Cartazes, folhetos, cartilhas', 'Fotografia/imagem': 'Sem crianças identificáveis', 'Outro (especificar)': 'Nenhuma das opções acima'
+    },
+    TipoRef: { 'Artigo': 'Publicado em revista científica', 'Tese': 'Doutorado', 'Dissertação': 'Mestrado', 'TCC/monografia': 'Graduação ou especialização',
+      'Livro': 'Obra completa', 'Capítulo de livro': 'Parte de um livro', 'Trabalho em anais': 'Apresentado em congresso ou evento',
+      'Relatório de pesquisa': 'Relatório de projeto ou instituto', 'Outro (especificar)': 'Nenhuma das opções acima' },
+    Formato: { 'Digital nativo': 'Criado no computador: PDF, página web', 'Digitalizado': 'Papel escaneado ou fotografado',
+      'Físico (acervo)': 'Lido em papel, no local', 'Imagem': 'Foto, cartaz, print', 'Áudio/vídeo': 'Gravação, vídeo, podcast' },
+    Esfera: { 'Federal': 'Ministérios, governo federal', 'Estadual (PE)': 'Governo e secretarias de Pernambuco', 'Municipal': 'Prefeituras e secretarias municipais',
+      'Sistema de Justiça': 'Tribunais, Ministério Público, Defensoria', 'Sociedade civil/ONG': 'Organizações, movimentos, fóruns',
+      'Organismo internacional': 'UNICEF, OMS, ONU e similares', 'Universidade/pesquisa': 'Universidades, institutos, grupos de pesquisa' },
+    Abrangencia: { 'Internacional': 'Vários países', 'Nacional': 'Brasil inteiro', 'Regional (Nordeste)': 'Região Nordeste',
+      'Estadual (PE)': 'Pernambuco inteiro', 'Região de Desenvolvimento de PE': 'Uma ou mais RDs (ex.: Agreste Central)', 'Municipal': 'Um ou alguns municípios' },
+    Eixo: {
+      'a) Expressões da violência': 'Como a violência sexual aparece: formas, lugares, contextos, números',
+      'b) Perfil das vítimas': 'Quem são as crianças e adolescentes: idade, sexo, raça/cor, território',
+      'c) Motivações dos agressores': 'Quem comete: perfil dos autores, contexto e explicações sobre a autoria',
+      'd) Enfrentamento e políticas': 'Leis, serviços, rede de proteção, recomendações'
+    },
+    FormaViolencia: { 'Abuso sexual intrafamiliar': 'Cometido por familiar ou pessoa de convívio da casa', 'Abuso sexual extrafamiliar': 'Cometido por pessoa de fora da família',
+      'Exploração sexual': 'Com troca, pagamento ou lucro, inclusive comercial', 'Tráfico para fins sexuais': 'Deslocamento para exploração sexual',
+      'Violência sexual on-line': 'Aliciamento, sextorsão, material de abuso na internet', 'Assédio/importunação': 'Sem contato físico ou com contato breve',
+      'Não especificada': 'A fonte fala de violência sexual sem dizer a forma' },
+    Vigencia: { 'Vigente': 'Está valendo', 'Revogada': 'Deixou de valer', 'Alterada': 'Vale, mas foi modificada', 'Não se aplica': 'Não é norma' },
+    Relevancia: { 'Alta': 'Central para pelo menos um objetivo', 'Média': 'Ajuda a entender o contexto', 'Baixa': 'Registrada, mas de uso secundário' },
+    Acesso: { 'Aberto': 'Qualquer pessoa lê', 'Restrito (via CAPES)': 'Precisa de login institucional', 'Sem texto completo': 'Só o resumo está disponível' },
+    TipoEstudo: { 'Empírico qualitativo': 'Entrevistas, grupos, observação', 'Empírico quantitativo': 'Números, estatísticas, questionários',
+      'Misto': 'Qualitativo e quantitativo juntos', 'Revisão de literatura': 'Analisa outros estudos', 'Teórico/ensaio': 'Discussão conceitual, sem dados próprios',
+      'Documental': 'Analisa documentos, leis, registros' },
+    Unidade: { 'Casos': 'Contagem: 1.234 notificações', '%': 'Porcentagem: 67,5%', 'Taxa por 100 mil': 'Casos por 100 mil habitantes', 'Outra': 'Explique na observação' },
+    Recorte: { 'Total': 'O número vale para todos', 'Perfil do autor': 'Sobre quem cometeu', 'Sexo': 'Só meninas ou só meninos', 'Faixa etária': 'Uma faixa de idade',
+      'Raça/cor': 'Um grupo de raça/cor', 'Vínculo com agressor': 'Ex.: pai, padrasto, vizinho', 'Local de ocorrência': 'Ex.: residência, escola',
+      'Forma de violência': 'Uma forma específica', 'Município': 'Um município' },
+    TipoInfoAutoria: { 'Perfil sociodemográfico': 'Idade, sexo, escolaridade de quem cometeu', 'Vínculo com a vítima': 'Pai, padrasto, vizinho…',
+      'Contexto/circunstância': 'Onde, quando, como aconteceu', 'Fator associado ou de risco': 'Álcool, drogas, histórico, isolamento…',
+      'Justificativa do autor (registrada na fonte)': 'O que o próprio autor disse, como a fonte registrou', 'Interpretação profissional/institucional': 'Leitura de técnico, perito, juiz',
+      'Modelo teórico explicativo': 'Explicação da literatura (gênero, poder, geração)' },
+    QuemFormula: { 'Próprio autor': 'Quem cometeu a violência', 'Vítima ou família': 'A criança, o adolescente ou a família', 'Profissional da rede': 'Saúde, assistência, Conselho Tutelar',
+      'Sistema de Justiça': 'Juiz, promotor, delegado', 'Pesquisador': 'Autor do estudo', 'Documento normativo': 'A própria lei ou norma' }
+  };
+  var NORMATIVOS = ['Legislação', 'Decreto', 'Portaria', 'Resolução'];
+  var SUGESTOES_PALAVRAS = ['Abuso sexual na infância', 'Exploração sexual', 'Delitos sexuais', 'Maus-tratos infantis', 'Rede de proteção', 'Conselho Tutelar',
+    'Escuta especializada', 'Depoimento especial', 'Notificação compulsória', 'Políticas públicas', 'Violência intrafamiliar', 'Violência sexual on-line'];
+
+  // ------------------------------------------------------------ componentes
+  // Cada pergunta: título em linguagem simples, explicação, exemplo e, quando ajuda, um "saiba mais".
+  function pergunta(id, cfg, controle) {
+    return h('div', { classe: 'q', id: 'q-' + id }, [
+      h('label', { classe: 'q-t', 'for': cfg.para || null }, [cfg.t, cfg.opcional ? h('span', { classe: 'opc', texto: '(opcional)' }) : null]),
+      cfg.d ? h('p', { classe: 'q-d', texto: cfg.d }) : null,
+      controle,
+      cfg.ex ? h('p', { classe: 'q-ex' }, [h('b', { texto: 'Exemplo: ' }), cfg.ex]) : null,
+      cfg.saiba ? h('details', { classe: 'saiba' }, [h('summary', { texto: cfg.saibaT || 'Como preencher?' }), h('div', { texto: cfg.saiba })]) : null,
+      h('p', { classe: 'q-err', 'aria-live': 'polite' })
+    ]);
+  }
+  function texto(obj, k, a) {
+    a = a || {};
+    var id = a.id || ('i-' + k);
+    var e = h(a.longo ? 'textarea' : 'input', { type: a.longo ? null : (a.tipo || 'text'), id: id, classe: a.classe || null, placeholder: a.ph || null,
+      inputmode: a.modo || null, maxlength: a.maxl || null, autocomplete: 'off' });
+    e.value = obj[k] || '';
+    var cont = null;
+    if (a.max) {
+      cont = h('div', { classe: 'contador' });
+      var atual = function () { var n = palavras(e.value); cont.textContent = n + ' de ' + a.max + ' palavras'; cont.classList.toggle('excedido', n > a.max); };
+      atual();
+      e.addEventListener('input', atual);
+    }
+    e.addEventListener('input', function () { obj[k] = e.value; salvarRascunho(); if (a.aoDigitar) a.aoDigitar(e.value); });
+    if (a.aoSair) e.addEventListener('change', function () { a.aoSair(e.value); });
+    return { el: cont ? h('div', {}, [e, cont]) : e, id: id, input: e };
+  }
+  function cartoes(obj, k, opcoes, a) {
+    a = a || {};
+    var g = h('div', { classe: 'cards' + (a.pequenos ? ' pequenos' : ''), role: 'radiogroup' });
+    opcoes.forEach(function (op) {
+      var desc = a.desc && a.desc[op];
+      g.appendChild(h('button', { type: 'button', classe: 'card-op', role: 'radio', 'aria-checked': String(obj[k] === op),
+        onclick: function () { obj[k] = (obj[k] === op && a.desmarcar) ? '' : op; salvarRascunho(); if (a.aoMudar) a.aoMudar(op); redesenhar(); } },
+        [h('b', { texto: a.rotulo ? a.rotulo(op) : op }), desc ? h('small', { texto: desc }) : null]));
+    });
+    return g;
+  }
+  function marcar(arr, opcoes, a) {
+    a = a || {};
+    var g = h('div', { classe: 'cards', role: 'group' });
+    opcoes.forEach(function (op) {
+      var sel = arr.indexOf(op) !== -1;
+      var bloqueado = !sel && a.max && arr.length >= a.max;
+      g.appendChild(h('button', { type: 'button', classe: 'card-op multi', role: 'checkbox', 'aria-checked': String(sel), 'aria-disabled': bloqueado ? 'true' : null,
+        onclick: function () {
+          var i = arr.indexOf(op);
+          if (i !== -1) arr.splice(i, 1); else if (!bloqueado) arr.push(op);
+          salvarRascunho(); redesenhar();
+        } }, [h('b', { texto: op }), a.desc && a.desc[op] ? h('small', { texto: a.desc[op] }) : null]));
+    });
+    return g;
+  }
+  function periodo(obj, k) {
+    var partes = String(obj[k] || '').split('–');
+    var de = h('input', { type: 'text', inputmode: 'numeric', maxlength: 4, placeholder: 'de (ano)', 'aria-label': 'Ano inicial', id: 'per-de' });
+    var ate = h('input', { type: 'text', inputmode: 'numeric', maxlength: 4, placeholder: 'até (ano)', 'aria-label': 'Ano final', id: 'per-ate' });
+    de.value = partes[0] || ''; ate.value = partes[1] || '';
+    var juntar = function () { obj[k] = (de.value.trim() || ate.value.trim()) ? de.value.trim() + '–' + ate.value.trim() : ''; salvarRascunho(); };
+    de.addEventListener('input', juntar); ate.addEventListener('input', juntar);
+    return h('div', { classe: 'linha2' }, [de, h('span', { texto: 'até' }), ate]);
+  }
+
+  // Palavras-chave como etiquetas: digite e aperte Enter, ou clique numa sugestão
+  function etiquetas(obj, k, max) {
+    var itens = function () { return String(obj[k] || '').split(';').map(function (x) { return x.trim(); }).filter(String); };
+    var caixa = h('div', { classe: 'chips' });
+    var entrada = h('input', { type: 'text', placeholder: 'Digite e aperte Enter', 'aria-label': 'Nova palavra-chave', id: 'novaPalavra' });
+    var gravar = function (arr, focar) { obj[k] = arr.join('; '); salvarRascunho(); redesenhar(); if (focar) setTimeout(function () { var i = document.getElementById('novaPalavra'); if (i) i.focus(); }, 0); };
+    var acrescentar = function (txt, focar) {
+      txt = String(txt || '').replace(/[;,]+$/, '').trim(); if (!txt) return;
+      var a = itens(); if (a.length < max && a.map(semAcento).indexOf(semAcento(txt)) === -1) a.push(txt); gravar(a, focar);
+    };
+    itens().forEach(function (p, i) {
+      caixa.appendChild(h('span', { classe: 'chip' }, [p, h('button', { type: 'button', 'aria-label': 'Remover ' + p, texto: '×',
+        onclick: function () { var a = itens(); a.splice(i, 1); gravar(a); } })]));
+    });
+    if (itens().length < max) caixa.appendChild(entrada);
+    entrada.addEventListener('keydown', function (e) {
+      if ((e.key === 'Enter' || e.key === ';' || e.key === ',') && entrada.value.trim()) { e.preventDefault(); acrescentar(entrada.value, true); }
+    });
+    // Ao sair do campo sem apertar Enter, guarda o termo sem redesenhar (para não roubar o clique do próximo campo)
+    entrada.addEventListener('change', function () {
+      var t = entrada.value.replace(/[;,]+$/, '').trim(); if (!t) return;
+      var a = itens(); if (a.length < max && a.map(semAcento).indexOf(semAcento(t)) === -1) { a.push(t); obj[k] = a.join('; '); salvarRascunho(); }
+      entrada.value = '';
+      setTimeout(redesenharSeguro, 250);
+    });
+    var sug = h('div', { classe: 'sugestoes' }, [h('span', { classe: 'ajuda', texto: 'Mais usadas pela equipe:' })]);
+    var freq = (D.palavrasFrequentes || []).map(function (x) { return x.p; });
+    var vistos = {};
+    freq.concat(SUGESTOES_PALAVRAS).filter(function (s) { var k = semAcento(s); if (vistos[k]) return false; vistos[k] = 1; return true; }).slice(0, 18).filter(function (s) { return itens().map(semAcento).indexOf(semAcento(s)) === -1; }).forEach(function (s) {
+      sug.appendChild(h('button', { type: 'button', texto: '+ ' + s, disabled: itens().length >= max ? true : null, onclick: function () { acrescentar(s); } }));
+    });
+    return h('div', {}, [caixa, h('div', { classe: 'contador', texto: itens().length + ' de ' + max }), sug]);
+  }
+
+  /** Botão para ler o arquivo que já está guardado, enquanto a ficha é preenchida. */
+  function botaoArquivo(id) {
+    if (!E.temArquivo) return null;
+    var b = h('button', { type: 'button', classe: 'btn', texto: 'Baixar o arquivo para ler', onclick: function () { baixarArquivo(chave, id, b); } });
+    return h('div', { style: 'margin-top:10px' }, [b]);
+  }
+  function campoArquivo() {
+    if (E.temArquivo && !arquivoSel) return h('div', { classe: 'msg ok', style: 'margin:0', texto: 'O arquivo já está guardado no repositório. Não precisa enviar de novo.' });
+    var inp = h('input', { type: 'file', id: 'arq' });
+    var zona = h('label', { classe: 'soltar' + (arquivoSel ? ' cheio' : ''), 'for': 'arq' });
+    if (arquivoSel) {
+      zona.appendChild(h('div', {}, [h('b', { texto: arquivoSel.name }), ' · ' + (arquivoSel.size / 1048576).toFixed(1) + ' MB',
+        h('div', { classe: 'ajuda', texto: 'Clique para trocar o arquivo.' })]));
+    } else {
+      zona.appendChild(h('div', {}, [h('b', { texto: 'Clique aqui para escolher o arquivo' }), h('div', { classe: 'ajuda', texto: 'PDF, imagem ou outro formato, até ' + D.limiteMB + ' MB. Ele vai para a pasta do repositório com o código da ficha no nome.' })]));
+    }
+    zona.appendChild(inp);
+    inp.addEventListener('change', function () { arquivoSel = inp.files[0] || null; redesenhar(); });
+    zona.addEventListener('dragover', function (e) { e.preventDefault(); });
+    zona.addEventListener('drop', function (e) { e.preventDefault(); if (e.dataTransfer.files[0]) { arquivoSel = e.dataTransfer.files[0]; redesenhar(); } });
+    return zona;
+  }
+
+  // ------------------------------------------------------------ ajudantes de conteúdo
+  function fonteEscolhida() { return (D.fontes || []).filter(function (f) { return f.id === E.v.idFonte; })[0]; }
+  function citacaoDe(autoria, ehDoc) {
+    autoria = String(autoria || '').trim();
+    if (!autoria) return '';
+    if (ehDoc) { var m = /\(([^)]+)\)\s*$/.exec(autoria); return (m ? m[1] : autoria).toUpperCase(); }
+    // ABNT (NBR 10520): até 3 autores, todos separados por ponto e vírgula; 4 ou mais, o primeiro seguido de et al.
+    var sobs = autoria.split(';').map(function (a) { return a.split(',')[0].trim().toUpperCase(); }).filter(String);
+    return sobs.length >= 4 ? sobs[0] + ' et al.' : sobs.join('; ');
+  }
+  function citacaoSugerida(t) {
+    var nome, ano;
+    if (E.tipo === 'comp') { var f = fonteEscolhida(); if (!f) return ''; nome = citacaoDe(f.autoria, f.origem === 'Documento'); ano = f.ano; }
+    else { nome = citacaoDe(E.v.autoria, E.tipo === 'doc'); ano = E.tipo === 'doc' ? String(E.v.dataDoc || '').slice(0, 4) : String(E.v.ano || ''); }
+    if (!nome || !ano || vazio(t.localizacao)) return '';
+    return '(' + nome + ', ' + ano + ', ' + t.localizacao.trim() + ')';
+  }
+  var MESES = ['jan.', 'fev.', 'mar.', 'abr.', 'maio', 'jun.', 'jul.', 'ago.', 'set.', 'out.', 'nov.', 'dez.'];
+  function dataAbnt(s) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? (+m[3]) + ' ' + MESES[+m[2] - 1] + ' ' + m[1] : ''; }
+  function montarAbnt() {
+    var v = E.v, partes = [];
+    var acesso = v.url ? ' Disponível em: ' + v.url.trim() + '. Acesso em: ' + dataAbnt(v.dataAcesso) + '.' : '';
+    if (E.tipo === 'doc') {
+      partes.push(String(v.autoria || '').replace(/\s*\([^)]*\)\s*$/, '').toUpperCase() + '.');
+      partes.push((v.numAto ? v.numAto.trim() + '. ' : '') + (v.titulo || '').trim() + '.');
+      partes.push(String(v.dataDoc || '').slice(0, 4) + '.');
+    } else {
+      partes.push(String(v.autoria || '').split(';').map(function (a) {
+        var p = a.split(','); return p[0].trim().toUpperCase() + (p[1] ? ', ' + p[1].trim() : ''); }).filter(String).join('; ') + '.');
+      partes.push((v.titulo || '').trim() + '.');
+      var trab = { 'Tese': 'Tese (Doutorado)', 'Dissertação': 'Dissertação (Mestrado)', 'TCC/monografia': 'Trabalho de Conclusão de Curso' }[v.tipo];
+      var x = E.doiExtra || {};
+      var detalhes = v.tipo === 'Artigo' ? (x.volume ? 'v. ' + x.volume + ', ' : '') + (x.numero ? 'n. ' + x.numero + ', ' : '') + (x.paginas ? 'p. ' + x.paginas + ', ' : '') : '';
+      partes.push((trab ? trab + ' – ' : '') + (v.veiculo ? v.veiculo.trim() + ', ' : '') + detalhes + (v.ano || '') + '.');
+    }
+    return partes.join(' ').replace(/\.\./g, '.') + acesso;
+  }
+  // Outra publicação da mesma pesquisa (artigo tirado de tese, relatório e artigo...): mesmo primeiro autor e títulos próximos
+  function derivadas(titulo, autoria) {
+    var sob = semAcento(String(autoria || '').split(';')[0].split(',')[0]).trim();
+    var t = semAcento(titulo).replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(function (w) { return w.length > 3; });
+    if (!sob || sob.length < 3 || t.length < 3) return [];
+    return (D.fontes || []).filter(function (f) {
+      if (f.id === E.editando) return false;
+      if (semAcento(String(f.autoria).split(';')[0].split(',')[0]).trim() !== sob) return false;
+      var ft = semAcento(f.titulo);
+      var r = t.filter(function (w) { return ft.indexOf(w) !== -1; }).length / t.length;
+      return r >= 0.35 && r < 0.75;
+    });
+  }
+  function parecidas(titulo, doi) {
+    var t = semAcento(titulo).replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(function (w) { return w.length > 3; });
+    return (D.fontes || []).filter(function (f) {
+      if (f.id === E.editando) return false;
+      if (doi && f.doi && semAcento(f.doi).trim() === semAcento(doi).trim()) return true;
+      if (t.length < 3) return false;
+      var ft = semAcento(f.titulo);
+      return t.filter(function (w) { return ft.indexOf(w) !== -1; }).length / t.length >= 0.75;
+    });
+  }
+  // Aviso de fonte repetida: atualiza só a caixa do aviso, para não trocar o campo em que a pessoa está digitando
+  function avisoDuplicata(palavra) {
+    var caixa = h('div', { id: 'avisoDup' });
+    var pintar = function () {
+      caixa.innerHTML = '';
+      var dup = parecidas(E.v.titulo, E.v.doi);
+      if (dup.length) caixa.appendChild(h('div', { classe: 'msg aviso', style: 'margin:10px 0 0' }, ['Parece que ' + palavra + ' já está no repositório: ' + dup.map(function (f) { return f.id + ' (' + f.titulo + ')'; }).join('; ') +
+        '. Se for igual, não registre de novo: volte ao início e use "Citações ou números de uma fonte já registrada".']));
+      else if (E.tipo === 'bib') {
+        var der = derivadas(E.v.titulo, E.v.autoria);
+        if (der.length) caixa.appendChild(h('div', { classe: 'msg aviso', style: 'margin:10px 0 0' }, ['Pode ser outra publicação da mesma pesquisa: ' + der.map(function (f) { return f.id + ' (' + f.titulo + ', ' + f.ano + ')'; }).join('; ') +
+          '. Pode registrar, mas escreva em "Ficou alguma dúvida?", no fim, de qual ficha ela deriva. Assim os mesmos dados não são contados duas vezes.']));
+      }
+    };
+    pintar();
+    return { el: caixa, atualizar: pintar };
+  }
+
+  // ------------------------------------------------------------ etapas
+  // Cada etapa: titulo, porque (para que serve), desenhar(c), validar() -> [{q, msg}]
+  function etapaIdentDoc() {
+    return {
+      titulo: 'O documento', porque: 'Estas respostas permitem filtrar o repositório por tipo, órgão e ano no quadro geral.',
+      desenhar: function (c) {
+        var v = E.v;
+        c.appendChild(pergunta('tipo', { t: 'Que tipo de documento é este?', d: 'Escolha a opção mais próxima. Se nenhuma servir, use "Outro".' },
+          cartoes(v, 'tipo', lista('TipoDoc'), { desc: DESC.TipoDoc })));
+        if (v.tipo === 'Outro (especificar)') {
+          var te = texto(v, 'tipoEsp', { classe: 'medio' });
+          c.appendChild(pergunta('tipoEsp', { t: 'Qual é o tipo, então?', para: te.id, ex: 'Regimento interno; Termo de cooperação' }, te.el));
+        }
+        var dupD = avisoDuplicata('este documento');
+        var ti = texto(v, 'titulo', { id: 'campoTitulo', aoSair: dupD.atualizar });
+        c.appendChild(pergunta('titulo', { t: 'Qual é o título?', para: ti.id, d: 'Copie exatamente como aparece no documento.', ex: 'Plano Estadual de Enfrentamento à Violência Sexual contra Crianças e Adolescentes' },
+          h('div', {}, [ti.el, dupD.el])));
+        var ult = null; try { ult = JSON.parse(LS.getItem(ORGAO_LS) || 'null'); } catch (e) {}
+        if (ult && ult.autoria && vazio(v.autoria)) {
+          c.appendChild(h('div', { classe: 'atalho' }, [h('span', { texto: 'Mesmo órgão da última ficha? ' }), h('b', { texto: ult.autoria }),
+            h('button', { type: 'button', classe: 'btn leve', texto: 'Usar os dados desse órgão', onclick: function () {
+              ['autoria', 'esfera', 'localAcesso', 'formato'].forEach(function (k) { if (ult[k] && vazio(v[k])) v[k] = ult[k]; }); salvarRascunho(); redesenhar(); } })]));
+        }
+        var au = texto(v, 'autoria');
+        c.appendChild(pergunta('autoria', { t: 'Quem publicou o documento?', para: au.id, d: 'Nome do órgão por extenso, com a sigla entre parênteses no fim.', ex: 'Secretaria Estadual de Saúde de Pernambuco (SES-PE)' }, au.el));
+        c.appendChild(pergunta('esfera', { t: 'Esse órgão é de qual esfera?' }, cartoes(v, 'esfera', lista('Esfera'), { desc: DESC.Esfera })));
+        if (NORMATIVOS.indexOf(v.tipo) !== -1) {
+          var na = texto(v, 'numAto', { classe: 'medio' });
+          c.appendChild(pergunta('numAto', { t: 'Qual é o número do ato?', opcional: true, para: na.id, ex: 'Lei nº 13.431/2017; Portaria nº 1.271/2014' }, na.el));
+          c.appendChild(pergunta('vigencia', { t: 'Essa norma ainda vale?', opcional: true, d: 'Se não souber, deixe em branco e anote a dúvida no fim da ficha.' },
+            cartoes(v, 'vigencia', lista('Vigencia').filter(function (x) { return x !== 'Não se aplica'; }), { desc: DESC.Vigencia, pequenos: true, desmarcar: true })));
+        }
+        var dd = texto(v, 'dataDoc', { classe: 'curto', ph: 'AAAA ou AAAA-MM-DD', maxl: 10 });
+        c.appendChild(pergunta('dataDoc', { t: 'Quando o documento foi publicado?', para: dd.id, d: 'Só o ano já basta. Se souber o dia, escreva ano-mês-dia.', ex: '2019  ou  2019-05-18' }, dd.el));
+        c.appendChild(pergunta('periodo', { t: 'Os dados ou ações se referem a outro período?', opcional: true, para: 'per-de', d: 'Use quando o documento trata de anos diferentes do ano em que saiu.', ex: 'um boletim de 2023 com casos de 2018 a 2022 → de 2018 até 2022' }, periodo(v, 'periodo')));
+        c.appendChild(pergunta('formato', { t: 'Como você teve acesso a ele?' }, cartoes(v, 'formato', lista('Formato'), { desc: DESC.Formato })));
+      },
+      validar: function () {
+        var v = E.v, e = [];
+        if (vazio(v.tipo)) e.push({ q: 'tipo', msg: 'Escolha o tipo de documento.' });
+        if (v.tipo === 'Outro (especificar)' && vazio(v.tipoEsp)) e.push({ q: 'tipoEsp', msg: 'Diga qual é o tipo.' });
+        if (vazio(v.titulo)) e.push({ q: 'titulo', msg: 'Escreva o título.' });
+        if (vazio(v.autoria)) e.push({ q: 'autoria', msg: 'Diga quem publicou.' });
+        if (vazio(v.esfera)) e.push({ q: 'esfera', msg: 'Escolha a esfera.' });
+        if (!/^\d{4}(-\d{2}-\d{2})?$/.test(String(v.dataDoc || '').trim())) e.push({ q: 'dataDoc', msg: 'Escreva o ano com 4 dígitos (2019) ou a data completa (2019-05-18).' });
+        if (v.periodo && !/^\d{4}–\d{4}$/.test(v.periodo)) e.push({ q: 'periodo', msg: 'Preencha os dois anos, com 4 dígitos cada, ou apague os dois.' });
+        if (vazio(v.formato)) e.push({ q: 'formato', msg: 'Escolha como teve acesso.' });
+        return e;
+      }
+    };
+  }
+
+  function etapaIdentBib() {
+    return {
+      titulo: 'A obra', porque: 'Estas respostas identificam a obra e permitem filtrar por tipo, ano e idioma.',
+      desenhar: function (c) {
+        var v = E.v;
+        var dupB = avisoDuplicata('esta obra');
+        var doi = texto(v, 'doi', { classe: 'medio', aoSair: dupB.atualizar });
+        doi.input.style.cssText = 'flex:1 1 260px;width:auto;max-width:460px';
+        var stDoi = h('div', { id: 'stDoi', 'aria-live': 'polite' });
+        var btDoi = h('button', { type: 'button', classe: 'btn leve', texto: 'Preencher pelo DOI', onclick: function () {
+          if (vazio(v.doi)) { stDoi.innerHTML = ''; stDoi.appendChild(h('div', { classe: 'msg aviso', style: 'margin:8px 0 0', texto: 'Cole o DOI primeiro.' })); return; }
+          btDoi.disabled = true; btDoi.textContent = 'Buscando…';
+          chamar('buscarDoi', [chave, v.doi], function (o) {
+            ['titulo', 'autoria', 'ano', 'veiculo', 'tipo', 'idioma', 'url'].forEach(function (k) { if (o[k] && (k === 'tipo' ? lista('TipoRef').indexOf(o[k]) !== -1 : true) && (k === 'idioma' ? lista('Idioma').indexOf(o[k]) !== -1 : true)) v[k] = o[k]; });
+            v.doi = o.doi; E.doiExtra = { volume: o.volume, numero: o.numero, paginas: o.paginas };
+            salvarRascunho(); redesenhar();
+            var st = document.getElementById('stDoi');
+            if (st) st.appendChild(h('div', { classe: 'msg ok', style: 'margin:8px 0 0', texto: 'Pronto: título, autoria, ano e onde foi publicado vieram do DOI. Confira cada campo abaixo, porque a base às vezes traz o nome do autor incompleto.' }));
+          }, function (m) {
+            btDoi.disabled = false; btDoi.textContent = 'Preencher pelo DOI';
+            stDoi.innerHTML = ''; stDoi.appendChild(h('div', { classe: 'msg aviso', style: 'margin:8px 0 0', texto: /à mão/.test(m) ? m : m + ' Você pode preencher à mão.' }));
+          });
+        } });
+        c.appendChild(pergunta('doi', { t: 'A obra tem DOI?', opcional: true, para: doi.id, d: 'Se tiver, cole aqui e clique no botão: o formulário preenche o título, a autoria, o ano e a revista. Se não tiver, pule para a próxima pergunta.', ex: '10.1590/1982-0259.2021.e75432' },
+          h('div', {}, [h('div', { classe: 'linha2' }, [doi.el, btDoi]), stDoi])));
+        c.appendChild(pergunta('tipo', { t: 'Que tipo de texto é este?' }, cartoes(v, 'tipo', lista('TipoRef'), { desc: DESC.TipoRef })));
+        var ti = texto(v, 'titulo', { id: 'campoTitulo', aoSair: dupB.atualizar });
+        c.appendChild(pergunta('titulo', { t: 'Qual é o título?', para: ti.id, d: 'Copie como está na obra, com o subtítulo depois de dois-pontos.', ex: 'Violência sexual contra crianças: uma análise das notificações no Recife' },
+          h('div', {}, [ti.el, dupB.el])));
+        var au = texto(v, 'autoria', { aoSair: dupB.atualizar });
+        c.appendChild(pergunta('autoria', { t: 'Quem escreveu?', para: au.id, d: 'SOBRENOME, Nome. Se forem várias pessoas, separe com ponto e vírgula.', ex: 'SILVA, Ana Maria; SOUZA, João Pedro' }, au.el));
+        var an = texto(v, 'ano', { classe: 'curto', ph: 'AAAA', modo: 'numeric', maxl: 4 });
+        c.appendChild(pergunta('ano', { t: 'Em que ano foi publicado?', para: an.id, ex: '2021' }, an.el));
+        var rot = { 'Artigo': 'Em qual revista saiu?', 'Tese': 'De qual programa e universidade?', 'Dissertação': 'De qual programa e universidade?', 'TCC/monografia': 'De qual curso e universidade?',
+          'Livro': 'Qual é a editora?', 'Capítulo de livro': 'Em qual livro (e editora)?', 'Trabalho em anais': 'Em qual evento?' }[v.tipo] || 'Onde foi publicado?';
+        var exV = { 'Artigo': 'Revista Katálysis', 'Tese': 'Programa de Pós-Graduação em Serviço Social, UFPE', 'Dissertação': 'Programa de Pós-Graduação em Serviço Social, UFPE',
+          'TCC/monografia': 'Curso de Serviço Social, UFPE', 'Livro': 'Cortez', 'Capítulo de livro': 'Violência e infância (Cortez)', 'Trabalho em anais': 'Encontro Nacional de Pesquisadores em Serviço Social (ENPESS)' }[v.tipo] || 'Revista Katálysis; Editora Cortez; PPGSS/UFPE';
+        var ve = texto(v, 'veiculo');
+        c.appendChild(pergunta('veiculo', { t: rot, para: ve.id, ex: exV }, ve.el));
+        if (vazio(v.idioma) && lista('Idioma').indexOf('Português') !== -1) v.idioma = 'Português';
+        c.appendChild(pergunta('idioma', { t: 'Em que idioma está?' }, cartoes(v, 'idioma', lista('Idioma'), { pequenos: true })));
+        var ar = texto(v, 'area', { classe: 'medio' });
+        c.appendChild(pergunta('area', { t: 'De qual área do conhecimento?', opcional: true, para: ar.id, ex: 'Serviço Social; Saúde Coletiva; Psicologia; Direito' }, ar.el));
+      },
+      validar: function () {
+        var v = E.v, e = [];
+        if (vazio(v.tipo)) e.push({ q: 'tipo', msg: 'Escolha o tipo de texto.' });
+        if (vazio(v.titulo)) e.push({ q: 'titulo', msg: 'Escreva o título.' });
+        if (vazio(v.autoria)) e.push({ q: 'autoria', msg: 'Escreva quem escreveu.' });
+        else if (v.autoria.indexOf(',') === -1) e.push({ q: 'autoria', msg: 'Use SOBRENOME, Nome (com vírgula), como no exemplo.' });
+        if (!/^\d{4}$/.test(String(v.ano || '').trim())) e.push({ q: 'ano', msg: 'Escreva o ano com 4 dígitos.' });
+        if (vazio(v.veiculo)) e.push({ q: 'veiculo', msg: 'Diga onde foi publicado.' });
+        if (vazio(v.idioma)) e.push({ q: 'idioma', msg: 'Escolha o idioma.' });
+        return e;
+      }
+    };
+  }
+
+  function etapaOrigem() {
+    var bib = E.tipo === 'bib';
+    return {
+      titulo: bib ? 'Onde encontrou' : 'Onde encontrou e arquivo',
+      porque: bib ? 'Ligar a obra à busca que a encontrou torna o levantamento reproduzível, como pede o protocolo.' : 'Guardar onde o documento está e anexar o arquivo garante que qualquer pessoa da equipe volte a ele.',
+      desenhar: function (c) {
+        var v = E.v;
+        if (bib) {
+          var novaBusca = h('button', { type: 'button', classe: 'btn leve', style: 'margin-top:10px', texto: D.buscas.length ? '+ A busca não está aqui: registrar agora' : '+ Registrar a busca agora',
+            onclick: function () { iniciar('busca', { voltarPara: E }); } });
+          var conteudoBusca;
+          if (!D.buscas.length) {
+            conteudoBusca = h('div', {}, [h('div', { classe: 'msg aviso', style: 'margin:0', texto: 'Ainda não há busca registrada. Toda referência precisa estar ligada à busca que a encontrou. Registre a busca: esta ficha fica guardada e você volta para ela.' }), novaBusca]);
+          } else {
+            var g = h('div', { classe: 'cards' });
+            D.buscas.slice().reverse().forEach(function (b) {
+              g.appendChild(h('button', { type: 'button', classe: 'card-op', role: 'radio', 'aria-checked': String(v.idBusca === b.id),
+                onclick: function () { v.idBusca = b.id; v.base = b.base; salvarRascunho(); redesenhar(); } },
+                [h('b', { texto: b.id + ' · ' + b.base }), h('small', { texto: b.data + ' · ' + b.string.slice(0, 70) + (b.string.length > 70 ? '…' : '') })]));
+            });
+            conteudoBusca = h('div', {}, [g, novaBusca]);
+          }
+          c.appendChild(pergunta('idBusca', { t: 'Em qual busca você encontrou esta obra?', d: 'A base de dados é preenchida pela busca escolhida.' }, conteudoBusca));
+          if (v.idBusca) c.appendChild(pergunta('base', { t: 'Base de dados', d: 'Veio da busca. Mude só se a obra estiver em outra base.' }, cartoes(v, 'base', lista('Base'), { pequenos: true })));
+        } else {
+          var la = texto(v, 'localAcesso');
+          c.appendChild(pergunta('localAcesso', { t: 'Onde você encontrou o documento?', para: la.id, d: 'Instituição, site ou acervo.', ex: 'Site da SES-PE; Arquivo do CEDCA-PE; Biblioteca Central da UFPE' }, la.el));
+        }
+        var u = texto(v, 'url', { tipo: 'url', ph: 'https://' });
+        c.appendChild(pergunta('url', { t: 'Qual é o endereço na internet?', opcional: true, para: u.id, d: 'Copie da barra do navegador.' }, u.el));
+        if (vazio(v.dataAcesso)) v.dataAcesso = hoje();
+        var da = texto(v, 'dataAcesso', { tipo: 'date', classe: 'curto' });
+        c.appendChild(pergunta('dataAcesso', { t: 'Em que dia você acessou?', para: da.id, d: 'Já vem com a data de hoje.' }, da.el));
+        if (bib) c.appendChild(pergunta('acesso', { t: 'O texto completo está disponível?', opcional: true }, cartoes(v, 'acesso', lista('Acesso'), { desc: DESC.Acesso, desmarcar: true })));
+        c.appendChild(pergunta('arquivo', { t: 'Anexe o arquivo', opcional: true, d: 'Se o arquivo for maior que ' + D.limiteMB + ' MB, suba-o direto na pasta do Drive e cole o link no campo abaixo.' },
+          h('div', {}, [campoArquivo(), h('div', { style: 'margin-top:10px' }, [texto(E, 'linkArquivo', { tipo: 'url', ph: 'Ou cole o link do arquivo no Drive (https://…)' }).el])])));
+        if (bib) {
+          var z = texto(E, 'zotero', { classe: 'medio' });
+          c.appendChild(pergunta('zotero', { t: 'ID no Zotero', opcional: true, para: z.id, d: 'Se a equipe usa o Zotero, cole aqui o identificador do item.' }, z.el));
+        }
+        var ab = texto(v, 'abnt', { longo: true });
+        ab.input.style.minHeight = '80px';
+        c.appendChild(pergunta('abnt', { t: 'Referência no padrão ABNT', para: ab.id, d: 'Clique no botão para montar a referência com o que você já preencheu. Depois confira e corrija.' },
+          h('div', {}, [ab.el, h('button', { type: 'button', classe: 'btn leve', style: 'margin-top:8px', texto: 'Montar a referência para mim', onclick: function () { v.abnt = montarAbnt(); salvarRascunho(); redesenhar(); } })])));
+      },
+      validar: function () {
+        var v = E.v, e = [];
+        if (bib && vazio(v.idBusca)) e.push({ q: 'idBusca', msg: 'Escolha a busca (ou registre uma).' });
+        if (bib && v.idBusca && vazio(v.base)) e.push({ q: 'base', msg: 'Escolha a base.' });
+        if (!bib && vazio(v.localAcesso)) e.push({ q: 'localAcesso', msg: 'Diga onde encontrou.' });
+        if (!vazio(v.url) && !/^https?:\/\/\S+$/i.test(v.url.trim())) e.push({ q: 'url', msg: 'O endereço deve começar com http:// ou https://' });
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(v.dataAcesso || '')) e.push({ q: 'dataAcesso', msg: 'Escolha a data.' });
+        if (arquivoSel && arquivoSel.size > D.limiteMB * 1048576) e.push({ q: 'arquivo', msg: 'Arquivo maior que ' + D.limiteMB + ' MB. Suba direto no Drive e cole o link.' });
+        if (!vazio(E.linkArquivo) && !/^https?:\/\/\S+$/i.test(E.linkArquivo.trim())) e.push({ q: 'arquivo', msg: 'O link deve começar com https://' });
+        if (vazio(v.abnt)) e.push({ q: 'abnt', msg: 'Escreva a referência ou use o botão para montá-la.' });
+        return e;
+      }
+    };
+  }
+
+  function desenharTerritorioDoc(c) {
+    var v = E.v;
+    c.appendChild(pergunta('abrangencia', { t: 'Que território o documento cobre?' }, cartoes(v, 'abrangencia', lista('Abrangencia'), { desc: DESC.Abrangencia })));
+    if (v.abrangencia === 'Municipal' || v.abrangencia === 'Região de Desenvolvimento de PE') {
+      var mu = texto(v, 'municipios');
+      c.appendChild(pergunta('municipios', { t: 'Quais municípios?', opcional: true, para: mu.id, d: 'Nome e, se souber, o código IBGE. Separe municípios com uma barra vertical |.', ex: 'Recife; 2611606 | Caruaru; 2604106' }, mu.el));
+    }
+  }
+
+  function etapaTerritorioEstudo() {
+    var bib = E.tipo === 'bib';
+    return {
+      titulo: bib ? 'O estudo' : 'Território',
+      porque: bib ? 'Saber onde e como o estudo foi feito ajuda a pesar os achados e a comparar fontes.' : 'O território permite separar o que é de Pernambuco do que é nacional ou internacional.',
+      desenhar: function (c) {
+        var v = E.v;
+        c.appendChild(pergunta('abrangencia', { t: bib ? 'Que território o estudo cobre?' : 'Que território o documento cobre?' }, cartoes(v, 'abrangencia', lista('Abrangencia'), { desc: DESC.Abrangencia })));
+        if (!bib && (v.abrangencia === 'Municipal' || v.abrangencia === 'Região de Desenvolvimento de PE')) {
+          var mu = texto(v, 'municipios');
+          c.appendChild(pergunta('municipios', { t: 'Quais municípios?', opcional: true, para: mu.id, d: 'Nome e, se souber, o código IBGE. Separe municípios com uma barra vertical |.', ex: 'Recife; 2611606 | Caruaru; 2604106' }, mu.el));
+        }
+        if (bib) {
+          var le = texto(v, 'localEstudo');
+          c.appendChild(pergunta('localEstudo', { t: 'Onde a pesquisa foi feita?', opcional: true, para: le.id, ex: 'Recife (PE); Região Metropolitana do Recife' }, le.el));
+          c.appendChild(pergunta('tipoEstudo', { t: 'Que tipo de estudo é?', saiba: 'Olhe a seção de metodologia. Se o estudo analisa leis ou registros, é Documental. Se analisa outros estudos, é Revisão de literatura.' },
+            cartoes(v, 'tipoEstudo', lista('TipoEstudo'), { desc: DESC.TipoEstudo })));
+          var po = texto(v, 'populacao');
+          c.appendChild(pergunta('populacao', { t: 'Quem foi pesquisado?', opcional: true, para: po.id, ex: 'Profissionais de Conselhos Tutelares; notificações do SINAN' }, po.el));
+          var am = texto(v, 'amostra', { classe: 'curto', modo: 'numeric' });
+          c.appendChild(pergunta('amostra', { t: 'Quantos participantes ou casos?', opcional: true, para: am.id, ex: '312' }, am.el));
+          c.appendChild(pergunta('periodo', { t: 'De que período são os dados?', opcional: true, para: 'per-de', ex: 'de 2015 até 2020' }, periodo(v, 'periodo')));
+          var pa = texto(v, 'palavrasAutor');
+          c.appendChild(pergunta('palavrasAutor', { t: 'Palavras-chave que a própria obra traz', opcional: true, para: pa.id, d: 'Copie da obra, separadas por ponto e vírgula.' }, pa.el));
+        }
+      },
+      validar: function () {
+        var v = E.v, e = [];
+        if (vazio(v.abrangencia)) e.push({ q: 'abrangencia', msg: 'Escolha o território.' });
+        if (bib && vazio(v.tipoEstudo)) e.push({ q: 'tipoEstudo', msg: 'Escolha o tipo de estudo.' });
+        if (bib && !vazio(v.amostra) && !/^[\d.\s]+$/.test(v.amostra)) e.push({ q: 'amostra', msg: 'Use só algarismos.' });
+        if (v.periodo && !/^\d{4}–\d{4}$/.test(v.periodo)) e.push({ q: 'periodo', msg: 'Preencha os dois anos, com 4 dígitos cada, ou apague os dois.' });
+        return e;
+      }
+    };
+  }
+
+  function etapaConteudo() {
+    return {
+      titulo: 'Conteúdo', porque: E.tipo === 'doc' ? 'O território separa o que é de Pernambuco do que é nacional. O resumo e as palavras-chave são o que a equipe vai ler e buscar no quadro geral.' : 'O resumo e as palavras-chave são o que a equipe vai ler e buscar no quadro geral.',
+      desenhar: function (c) {
+        var v = E.v;
+        if (E.tipo === 'doc') desenharTerritorioDoc(c);
+        var re = texto(v, 'resumo', { longo: true, max: 150 });
+        c.appendChild(pergunta('resumo', { t: 'Resuma em até 150 palavras', para: re.id, d: 'Responda a três perguntas: Sobre o que é? Como está organizado? Quais são as ideias principais?',
+          saiba: 'Escreva com suas palavras, sem copiar o resumo do autor. Não inclua nomes de pessoas atendidas, escolas ou endereços.', saibaT: 'O que não pode entrar?' }, re.el));
+        c.appendChild(pergunta('palavras', { t: 'Escolha de 1 a 5 palavras-chave', para: 'novaPalavra', d: 'Clique numa sugestão ou digite a sua e aperte Enter. Prefira as sugestões: assim todos usam os mesmos termos e o quadro geral conta certo.' }, etiquetas(v, 'palavras', 5)));
+      },
+      validar: function () {
+        var v = E.v, e = [];
+        if (E.tipo === 'doc' && vazio(v.abrangencia)) e.push({ q: 'abrangencia', msg: 'Escolha o território.' });
+        if (vazio(v.resumo)) e.push({ q: 'resumo', msg: 'Escreva o resumo.' });
+        else if (palavras(v.resumo) > 150) e.push({ q: 'resumo', msg: 'Passou de 150 palavras. Corte um pouco.' });
+        if (vazio(v.palavras)) e.push({ q: 'palavras', msg: 'Escolha pelo menos uma palavra-chave.' });
+        return e;
+      }
+    };
+  }
+
+  var EX_ACHADOS = { a: 'Mostra que a maioria dos casos ocorre na residência, à noite.', b: 'Meninas de 10 a 14 anos são 60% das vítimas notificadas.',
+    c: 'Os autores são, na maioria, homens adultos conhecidos da vítima; o texto relaciona a autoria a relações de poder de gênero.',
+    d: 'Recomenda fortalecer a escuta especializada nos municípios do interior.' };
+  function etapaPesquisa() {
+    return {
+      titulo: 'Relação com a pesquisa', porque: 'Aqui você liga a fonte aos objetivos da pesquisa. É isso que permite responder a cada objetivo no relatório.',
+      desenhar: function (c) {
+        var v = E.v;
+        c.appendChild(pergunta('eixo1', { t: 'Para qual objetivo esta fonte mais contribui?', d: 'Escolha um. Logo abaixo você pode marcar outros.' }, cartoes(v, 'eixo1', lista('Eixo'), { desc: DESC.Eixo,
+          aoMudar: function (op) { E.eixosExtras = E.eixosExtras.filter(function (x) { return x !== op; }); } })));
+        if (v.eixo1) {
+          c.appendChild(pergunta('eixosExtras', { t: 'Ela contribui também para outro objetivo?', opcional: true, d: 'Marque até dois.' },
+            marcar(E.eixosExtras, lista('Eixo').filter(function (x) { return x !== v.eixo1; }), { max: 2, desc: DESC.Eixo })));
+        }
+        c.appendChild(pergunta('formas', { t: 'Que forma de violência sexual a fonte trata?', d: 'Marque até duas. Se a fonte não diz, marque "Não especificada".',
+          saiba: 'As formas seguem a Lei 13.431/2017 (abuso, exploração e tráfico), mais o meio digital. Use "exploração sexual", e não "prostituição infantil".', saibaT: 'De onde vêm estas categorias?' },
+          marcar(E.formas, lista('FormaViolencia'), { max: 2, desc: DESC.FormaViolencia })));
+        [v.eixo1].concat(E.eixosExtras).filter(Boolean).forEach(function (ex) {
+          E.achados[ex] = E.achados[ex] || '';
+          var t = texto(E.achados, ex, { longo: true });
+          c.appendChild(pergunta('achados-' + ex.charAt(0), { t: 'O que a fonte traz para o objetivo ' + ex + '?', para: t.id,
+            d: ex === v.eixo1 ? 'Esta é a pré-análise: os achados principais, em poucas frases, com suas palavras.' : 'Em poucas frases.', ex: EX_ACHADOS[ex.charAt(0)] }, t.el));
+        });
+        c.appendChild(pergunta('relevancia', { t: 'Quão importante é esta fonte para a pesquisa?' }, cartoes(v, 'relevancia', lista('Relevancia'), { desc: DESC.Relevancia })));
+      },
+      validar: function () {
+        var v = E.v, e = [];
+        if (vazio(v.eixo1)) e.push({ q: 'eixo1', msg: 'Escolha o objetivo principal.' });
+        if (!E.formas.length) e.push({ q: 'formas', msg: 'Marque ao menos uma forma (ou "Não especificada").' });
+        if (v.eixo1 && vazio(E.achados[v.eixo1])) e.push({ q: 'achados-' + v.eixo1.charAt(0), msg: 'Escreva o que a fonte traz para o objetivo principal.' });
+        if (vazio(v.relevancia)) e.push({ q: 'relevancia', msg: 'Escolha a importância.' });
+        return e;
+      }
+    };
+  }
+
+  function novoTrecho() { return { trecho: '', localizacao: '', citacao: '', citacaoManual: false, eixo: E.v.eixo1 || '', categoria: '', anonimizado: '', tipoInfoAutoria: '', quemFormula: '', comentario: '' }; }
+  function etapaTrechos() {
+    return {
+      titulo: 'Citações', porque: 'As citações são as provas do relatório. Cada uma vira uma linha própria, ligada a esta fonte pelo código.',
+      desenhar: function (c) {
+        c.appendChild(h('div', { classe: 'explica' }, [
+          h('div', {}, [h('b', { texto: 'O que a fonte diz' }), 'Vai no campo do trecho, copiado exatamente como está.']),
+          h('div', {}, [h('b', { texto: 'O que você pensa' }), 'Vai no campo "Sua leitura". Assim, dado e interpretação não se misturam.']),
+          h('div', {}, [h('b', { texto: 'Sigilo' }), 'Troque nomes e lugares que identificam pessoas por [criança, 9 anos] ou [município do Agreste].'])
+        ]));
+        if (!E.trechos.length) c.appendChild(h('p', { classe: 'ajuda', texto: E.tipo === 'comp' ? 'Adicione as citações que quer acrescentar à fonte.' : 'Nenhuma citação ainda. Esta etapa é opcional, mas toda fonte de relevância alta deve ter pelo menos uma.' }));
+        E.trechos.forEach(function (t, i) {
+          var p = 't' + i + '-';
+          var b = h('div', { classe: 'bloco', id: 'trecho-' + i }, [h('div', { classe: 'bloco-cab' }, [h('strong', { texto: 'Citação ' + (i + 1) }),
+            h('button', { type: 'button', classe: 'btn link', texto: 'Remover', onclick: function () { E.trechos.splice(i, 1); salvarRascunho(); redesenhar(); } })])]);
+          var tt = texto(t, 'trecho', { longo: true, id: p + 'trecho' });
+          b.appendChild(pergunta(p + 'trecho', { t: 'Copie o trecho', para: tt.id }, tt.el));
+          var lo = texto(t, 'localizacao', { classe: 'curto', id: p + 'loc', aoDigitar: function () { if (!t.citacaoManual) { t.citacao = citacaoSugerida(t); var ci = document.getElementById(p + 'cit'); if (ci) ci.value = t.citacao; } } });
+          b.appendChild(pergunta(p + 'localizacao', { t: 'Em que página ou artigo está?', para: lo.id, ex: 'p. 12  ou  art. 4º' }, lo.el));
+          if (!t.citacaoManual) t.citacao = citacaoSugerida(t) || t.citacao;
+          var ci = texto(t, 'citacao', { classe: 'medio', id: p + 'cit', aoDigitar: function () { t.citacaoManual = true; } });
+          b.appendChild(pergunta(p + 'citacao', { t: 'Como citar', para: ci.id, d: 'Montada sozinha com a autoria, o ano e a página. Confira.', ex: '(SES-PE, 2023, p. 12)  ou  (SILVA, 2021, p. 45)' }, ci.el));
+          b.appendChild(pergunta(p + 'eixo', { t: 'Esta citação serve para qual objetivo?' }, cartoes(t, 'eixo', lista('Eixo'), { desc: DESC.Eixo })));
+          if (/^c\)/.test(t.eixo || '')) {
+            b.appendChild(h('div', { classe: 'msg aviso', style: 'margin:-8px 0 16px', texto: 'Objetivo c: registre o que a fonte informa sobre quem comete a violência e quem formula essa informação. Uma "motivação" quase sempre é a interpretação de alguém.' }));
+            b.appendChild(pergunta(p + 'tipoInfoAutoria', { t: 'Que informação sobre a autoria o trecho traz?' }, cartoes(t, 'tipoInfoAutoria', lista('TipoInfoAutoria'), { desc: DESC.TipoInfoAutoria })));
+            b.appendChild(pergunta(p + 'quemFormula', { t: 'Quem diz isso?' }, cartoes(t, 'quemFormula', lista('QuemFormula'), { desc: DESC.QuemFormula })));
+          }
+          b.appendChild(pergunta(p + 'anonimizado', { t: 'Você precisou tirar dados que identificam pessoas?', d: 'Nomes, apelidos, endereços, escolas, datas de nascimento.' },
+            cartoes(t, 'anonimizado', lista('SimNao'), { rotulo: function (op) { return op === 'Sim' ? 'Sim, anonimizei' : 'Não, o trecho não tinha esses dados'; } })));
+          var cat = texto(t, 'categoria', { classe: 'medio', id: p + 'cat' });
+          b.appendChild(pergunta(p + 'categoria', { t: 'Categoria de análise', opcional: true, para: cat.id, ex: 'subnotificação; rede de proteção; revitimização' }, cat.el));
+          var co = texto(t, 'comentario', { longo: true, id: p + 'com' });
+          co.input.style.minHeight = '70px';
+          b.appendChild(pergunta(p + 'comentario', { t: 'Sua leitura deste trecho', opcional: true, para: co.id, d: 'Por que ele importa? O que ele mostra?' }, co.el));
+          c.appendChild(b);
+        });
+        c.appendChild(h('button', { type: 'button', classe: 'btn leve', texto: E.trechos.length ? '+ Adicionar outra citação' : '+ Adicionar uma citação',
+          onclick: function () { E.trechos.push(novoTrecho()); salvarRascunho(); redesenhar(); rolarPara('trecho-' + (E.trechos.length - 1), 'textarea'); } }));
+      },
+      validar: function () {
+        var e = [];
+        if (E.tipo === 'comp' && !E.trechos.length && !E.indicadores.length && E.passo === 1) return e;
+        E.trechos.forEach(function (t, i) {
+          var p = 't' + i + '-';
+          if (vazio(t.trecho)) e.push({ q: p + 'trecho', msg: 'Copie o trecho (ou remova esta citação).' });
+          if (vazio(t.localizacao)) e.push({ q: p + 'localizacao', msg: 'Diga a página ou o artigo.' });
+          if (vazio(t.citacao)) e.push({ q: p + 'citacao', msg: 'Escreva como citar.' });
+          if (vazio(t.eixo)) e.push({ q: p + 'eixo', msg: 'Escolha o objetivo.' });
+          if (vazio(t.anonimizado)) e.push({ q: p + 'anonimizado', msg: 'Responda sobre os dados pessoais.' });
+        });
+        return e;
+      }
+    };
+  }
+
+  function novoIndicador() { return { indicador: '', valor: '', unidade: '', ano: '', territorio: '', ibge: '', recorte: '', catRecorte: '', origem: '', obs: '' }; }
+  var EX_GRUPO = { 'Sexo': 'feminino', 'Faixa etária': '10 a 14 anos', 'Raça/cor': 'parda', 'Vínculo com agressor': 'padrasto', 'Local de ocorrência': 'residência', 'Perfil do autor': 'homens de 18 a 29 anos', 'Forma de violência': 'exploração sexual', 'Município': 'Caruaru' };
+  function etapaNumeros() {
+    var comp = E.tipo === 'comp';
+    return {
+      titulo: 'Números', porque: 'Números (casos, porcentagens, taxas) alimentam os gráficos do perfil das vítimas e dos autores no quadro geral.',
+      desenhar: function (c) {
+        var v = E.v;
+        if (comp) c.appendChild(h('div', { id: 'q-nada' }, [h('p', { classe: 'q-err' })]));
+        if (!comp) {
+          c.appendChild(pergunta('quanti', { t: 'A fonte traz números sobre violência sexual?', d: 'Por exemplo: quantidade de casos, porcentagem de meninas, taxa por 100 mil.' },
+            cartoes(v, 'quanti', lista('SimNao'), { rotulo: function (op) { return op === 'Sim' ? 'Sim, traz números' : 'Não traz'; },
+              aoMudar: function (op) { if (op === 'Sim' && !E.indicadores.length) E.indicadores.push(novoIndicador()); } })));
+          if (v.quanti !== 'Sim') return;
+        }
+        c.appendChild(h('p', { classe: 'ajuda', texto: 'Um bloco para cada número. Se a tabela tiver muitos, registre os que respondem aos objetivos: totais, sexo, idade, raça/cor, vínculo com o autor, local.' }));
+        E.indicadores.forEach(function (n, i) {
+          var p = 'n' + i + '-';
+          var b = h('div', { classe: 'bloco', id: 'ind-' + i }, [h('div', { classe: 'bloco-cab' }, [h('strong', { texto: 'Número ' + (i + 1) }),
+            h('button', { type: 'button', classe: 'btn link', texto: 'Remover', onclick: function () { E.indicadores.splice(i, 1); salvarRascunho(); redesenhar(); } })])]);
+          var ind = texto(n, 'indicador', { id: p + 'ind' });
+          b.appendChild(pergunta(p + 'indicador', { t: 'O que está sendo contado?', para: ind.id, ex: 'Notificações de violência sexual contra crianças e adolescentes (0 a 17 anos)' }, ind.el));
+          var va = texto(n, 'valor', { classe: 'curto', modo: 'decimal', id: p + 'val' });
+          b.appendChild(pergunta(p + 'valor', { t: 'Qual é o número?', para: va.id, d: 'Ponto para milhar, vírgula para decimal.', ex: '1.234  ou  67,5' }, va.el));
+          b.appendChild(pergunta(p + 'unidade', { t: 'Esse número é…' }, cartoes(n, 'unidade', lista('Unidade'), { desc: DESC.Unidade })));
+          var an = texto(n, 'ano', { classe: 'curto', modo: 'numeric', maxl: 4, ph: 'AAAA', id: p + 'ano' });
+          b.appendChild(pergunta(p + 'ano', { t: 'De que ano é o dado?', para: an.id, d: 'O ano dos casos, não o ano da publicação.', ex: '2022' }, an.el));
+          var te = texto(n, 'territorio', { classe: 'medio', id: p + 'ter' });
+          b.appendChild(pergunta(p + 'territorio', { t: 'De qual lugar?', para: te.id, ex: 'PE  ou  Recife' }, te.el));
+          b.appendChild(pergunta(p + 'recorte', { t: 'O número é do total ou de um grupo?' }, cartoes(n, 'recorte', lista('Recorte'), { desc: DESC.Recorte })));
+          if (n.recorte && n.recorte !== 'Total') {
+            var cr = texto(n, 'catRecorte', { classe: 'medio', id: p + 'grp' });
+            b.appendChild(pergunta(p + 'catRecorte', { t: 'Qual grupo?', para: cr.id, ex: EX_GRUPO[n.recorte] || '' }, cr.el));
+          }
+          var or = texto(n, 'origem', { classe: 'medio', id: p + 'ori' });
+          b.appendChild(pergunta(p + 'origem', { t: 'Onde está esse número na fonte?', para: or.id, ex: 'Tabela 3, p. 15' }, or.el));
+          var ob = texto(n, 'obs', { id: p + 'obs' });
+          b.appendChild(pergunta(p + 'obs', { t: 'Observação', opcional: true, para: ob.id, ex: 'Dado preliminar, sujeito a revisão.' }, ob.el));
+          c.appendChild(b);
+        });
+        c.appendChild(h('button', { type: 'button', classe: 'btn leve', texto: E.indicadores.length ? '+ Adicionar outro número' : '+ Adicionar um número',
+          onclick: function () { E.indicadores.push(novoIndicador()); salvarRascunho(); redesenhar(); rolarPara('ind-' + (E.indicadores.length - 1), 'input'); } }));
+      },
+      validar: function () {
+        var v = E.v, e = [];
+        if (!comp) {
+          if (vazio(v.quanti)) e.push({ q: 'quanti', msg: 'Responda se a fonte traz números.' });
+          if (v.quanti === 'Sim' && !E.indicadores.length && !E.nIndExist) e.push({ q: 'quanti', msg: 'Registre ao menos um número ou mude a resposta para "Não traz".' });
+          if (v.quanti !== 'Sim') return e;
+        } else if (!E.trechos.length && !E.indicadores.length) {
+          e.push({ q: 'nada', msg: 'Acrescente ao menos uma citação (etapa anterior) ou um número.' });
+        }
+        E.indicadores.forEach(function (n, i) {
+          var p = 'n' + i + '-';
+          if (vazio(n.indicador)) e.push({ q: p + 'indicador', msg: 'Diga o que está sendo contado.' });
+          if (vazio(n.valor)) e.push({ q: p + 'valor', msg: 'Escreva o número.' });
+          else if (!/^-?\d{1,3}(\.\d{3})*(,\d+)?$|^-?\d+(,\d+)?$|^-?\d+\.\d{1,2}$/.test(String(n.valor).replace(/\s/g, ''))) e.push({ q: p + 'valor', msg: 'Use só algarismos, ponto para milhar e vírgula para decimal. Ex.: 1.234 ou 67,5' });
+          if (vazio(n.unidade)) e.push({ q: p + 'unidade', msg: 'Escolha o tipo de número.' });
+          if (!/^\d{4}$/.test(String(n.ano || '').trim())) e.push({ q: p + 'ano', msg: 'Ano com 4 dígitos.' });
+          if (vazio(n.territorio)) e.push({ q: p + 'territorio', msg: 'Diga o lugar.' });
+          if (vazio(n.recorte)) e.push({ q: p + 'recorte', msg: 'Escolha total ou grupo.' });
+          if (n.recorte && n.recorte !== 'Total' && vazio(n.catRecorte)) e.push({ q: p + 'catRecorte', msg: 'Diga qual é o grupo.' });
+          if (vazio(n.origem)) e.push({ q: p + 'origem', msg: 'Diga onde está o número.' });
+        });
+        return e;
+      }
+    };
+  }
+
+  function etapaEscolherFonte() {
+    return {
+      titulo: 'Escolher a fonte', porque: 'Use esta opção para acrescentar citações ou números a uma fonte que já tem código.',
+      desenhar: function (c) {
+        var v = E.v;
+        var busca = h('input', { type: 'search', id: 'buscaFonte', placeholder: 'Digite parte do título ou o código (ex.: DOC-0012)' });
+        busca.value = E.filtroFonte || '';
+        var listaEl = h('div', { classe: 'lista-fontes', role: 'radiogroup' });
+        var pintar = function () {
+          listaEl.innerHTML = '';
+          var termo = semAcento(busca.value);
+          var achadas = (D.fontes || []).filter(function (f) { return !termo || semAcento(f.id + ' ' + f.titulo + ' ' + f.autoria).indexOf(termo) !== -1; }).slice(-60).reverse();
+          if (!achadas.length) listaEl.appendChild(h('p', { classe: 'ajuda', texto: 'Nenhuma fonte encontrada.' }));
+          achadas.forEach(function (f) {
+            listaEl.appendChild(h('button', { type: 'button', classe: 'card-op', role: 'radio', 'aria-checked': String(v.idFonte === f.id),
+              onclick: function () { v.idFonte = f.id; salvarRascunho(); redesenhar(); } }, [h('b', { texto: f.id + ' · ' + f.titulo }), h('small', { texto: f.origem + ' · ' + f.autoria + (f.ano ? ' · ' + f.ano : '') })]));
+          });
+        };
+        busca.addEventListener('input', function () { E.filtroFonte = busca.value; pintar(); });
+        pintar();
+        c.appendChild(pergunta('idFonte', { t: 'Qual é a fonte?', para: 'buscaFonte', d: 'Busque pelo título ou pelo código e clique nela.' }, h('div', {}, [busca, listaEl])));
+      },
+      validar: function () { return vazio(E.v.idFonte) ? [{ q: 'idFonte', msg: 'Escolha a fonte.' }] : []; }
+    };
+  }
+
+  function etapaBusca() {
+    return {
+      titulo: 'A busca', porque: 'Registrar cada busca (base, data, termos e números) torna o levantamento reproduzível e alimenta o fluxograma de seleção.',
+      desenhar: function (c) {
+        var v = E.v;
+        c.appendChild(pergunta('base', { t: 'Em qual base você pesquisou?' }, cartoes(v, 'base', lista('Base'), { pequenos: true })));
+        if (vazio(v.dataBusca)) v.dataBusca = hoje();
+        var db = texto(v, 'dataBusca', { tipo: 'date', classe: 'curto' });
+        c.appendChild(pergunta('dataBusca', { t: 'Em que dia?', para: db.id }, db.el));
+        var st = texto(v, 'string', { longo: true });
+        st.input.style.fontFamily = 'ui-monospace, Menlo, Consolas, monospace';
+        st.input.style.fontSize = '15px';
+        c.appendChild(pergunta('string', { t: 'O que você digitou na busca?', para: st.id, d: 'Copie exatamente, com aspas, parênteses, AND e OR.',
+          ex: '("violência sexual" OR "abuso sexual") AND (criança* OR adolescente*) AND Pernambuco' }, st.el));
+        var fi = texto(v, 'filtros');
+        c.appendChild(pergunta('filtros', { t: 'Usou filtros?', opcional: true, para: fi.id, ex: 'Anos 2010–2025; idioma português; só artigos' }, fi.el));
+        var nr = texto(v, 'nResultados', { classe: 'curto', modo: 'numeric' });
+        c.appendChild(pergunta('nResultados', { t: 'Quantos resultados apareceram?', para: nr.id, ex: '186' }, nr.el));
+        var nt = texto(v, 'nTriagem', { classe: 'curto', modo: 'numeric' });
+        c.appendChild(pergunta('nTriagem', { t: 'Quantos passaram na leitura de título e resumo?', opcional: true, para: nt.id, d: 'Pode preencher depois, na planilha.' }, nt.el));
+        var ni = texto(v, 'nIncluidos', { classe: 'curto', modo: 'numeric' });
+        c.appendChild(pergunta('nIncluidos', { t: 'Quantos entraram no repositório?', opcional: true, para: ni.id }, ni.el));
+        var ob = texto(v, 'obs', { longo: true });
+        ob.input.style.minHeight = '70px';
+        c.appendChild(pergunta('obs', { t: 'Observações', opcional: true, para: ob.id, ex: 'A base saiu do ar no meio da busca; repeti no dia seguinte.' }, ob.el));
+      },
+      validar: function () {
+        var v = E.v, e = [];
+        if (vazio(v.base)) e.push({ q: 'base', msg: 'Escolha a base.' });
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(v.dataBusca || '')) e.push({ q: 'dataBusca', msg: 'Escolha a data.' });
+        if (vazio(v.string)) e.push({ q: 'string', msg: 'Copie o que você digitou.' });
+        if (!/^[\d.]+$/.test(String(v.nResultados || '').trim())) e.push({ q: 'nResultados', msg: 'Escreva o número de resultados (só algarismos).' });
+        ['nTriagem', 'nIncluidos'].forEach(function (k) { if (!vazio(v[k]) && !/^[\d.]+$/.test(String(v[k]).trim())) e.push({ q: k, msg: 'Só algarismos.' }); });
+        return e;
+      }
+    };
+  }
+
+  function etapaRevisao() {
+    return {
+      titulo: 'Conferir e enviar', porque: E.editando ? 'Confira e envie. A ficha corrigida substitui a anterior, com o mesmo código.' : 'Confira tudo antes de enviar. Se marcar como incompleta, ela fica na sua tela inicial para você terminar depois.',
+      desenhar: function (c) {
+        var v = E.v;
+        c.appendChild(h('div', { id: 'q-nada' }, [h('p', { classe: 'q-err' })]));
+        resumoParaRevisao().forEach(function (g) {
+          var dl = h('dl');
+          g.itens.forEach(function (it) { if (!vazio(it[1])) { dl.appendChild(h('dt', { texto: it[0] })); dl.appendChild(h('dd', { texto: String(it[1]) })); } });
+          c.appendChild(h('div', { classe: 'rev-grupo' }, [h('div', { classe: 'cab' }, [h('strong', { texto: g.titulo }),
+            h('button', { type: 'button', classe: 'btn link', texto: 'Corrigir', onclick: function () { irPara(g.passo); } })]), dl]));
+        });
+        if (E.tipo === 'busca') return;
+        if (E.tipo !== 'comp') {
+          var ob = texto(v, 'obs', { longo: true });
+          ob.input.style.minHeight = '70px';
+          c.appendChild(pergunta('obs', { t: 'Ficou alguma dúvida? Escreva para a coordenação', opcional: true, para: ob.id, ex: 'Não sei se a portaria ainda está vigente.' }, ob.el));
+          c.appendChild(pergunta('status', { t: 'A ficha está completa?' }, cartoes(v, 'status', ['Concluído', 'Em preenchimento'],
+            { rotulo: function (op) { return op === 'Concluído' ? 'Sim, terminei' : 'Não, vou completar depois'; }, desc: { 'Concluído': 'Vai para a revisão da coordenação', 'Em preenchimento': 'Fica na sua tela inicial para você terminar depois' } })));
+        }
+        var chk = h('div', { classe: 'checagem' });
+        ['Nenhum campo traz nome, apelido, endereço, escola ou data de nascimento de vítima, familiar ou suposto agressor.',
+         'O arquivo anexado não mostra crianças identificáveis nem dados pessoais (ou não anexei arquivo).',
+         'Nas citações, troquei dados que identificam pessoas por descrições genéricas.'].forEach(function (t, i) {
+          var cb = h('input', { type: 'checkbox' });
+          cb.checked = !!E.sigilo[i];
+          cb.addEventListener('change', function () { E.sigilo[i] = cb.checked; salvarRascunho(); });
+          chk.appendChild(h('label', {}, [cb, h('span', { texto: t })]));
+        });
+        c.appendChild(pergunta('sigilo', { t: 'Confirmação de sigilo', d: 'O tema envolve crianças e adolescentes vítimas. Marque as três para enviar.' }, chk));
+      },
+      validar: function () {
+        var e = [];
+        if (E.tipo === 'doc' || E.tipo === 'bib') { if (vazio(E.v.status)) e.push({ q: 'status', msg: 'Diga se a ficha está completa.' }); }
+        if (E.tipo === 'comp' && !E.trechos.length && !E.indicadores.length) e.push({ q: 'nada', msg: 'Acrescente ao menos uma citação ou um número.' });
+        if (E.tipo !== 'busca' && !(E.sigilo[0] && E.sigilo[1] && E.sigilo[2])) e.push({ q: 'sigilo', msg: 'Marque as três confirmações.' });
+        return e;
+      }
+    };
+  }
+
+  function resumoParaRevisao() {
+    var v = E.v, g = [];
+    var idx = function (nome) { for (var i = 0; i < E.etapas.length; i++) if (E.etapas[i].titulo === nome) return i; return 0; };
+    var arq = arquivoSel ? arquivoSel.name : (E.linkArquivo || 'nenhum');
+    if (E.tipo === 'doc') {
+      g.push({ titulo: 'O documento', passo: idx('O documento'), itens: [['Tipo', v.tipo === 'Outro (especificar)' ? 'Outro: ' + (v.tipoEsp || '') : v.tipo], ['Título', v.titulo], ['Quem publicou', v.autoria], ['Esfera', v.esfera],
+        ['Nº do ato', NORMATIVOS.indexOf(v.tipo) !== -1 ? v.numAto : ''], ['Vigência', NORMATIVOS.indexOf(v.tipo) !== -1 ? v.vigencia : ''], ['Data', v.dataDoc], ['Período', v.periodo], ['Acesso', v.formato]] });
+      g.push({ titulo: 'Onde encontrou e arquivo', passo: idx('Onde encontrou e arquivo'), itens: [['Local', v.localAcesso], ['Endereço', v.url], ['Acessado em', v.dataAcesso], ['Arquivo', arq], ['ABNT', v.abnt]] });
+    }
+    if (E.tipo === 'bib') {
+      g.push({ titulo: 'A obra', passo: idx('A obra'), itens: [['Tipo', v.tipo], ['Título', v.titulo], ['Autoria', v.autoria], ['Ano', v.ano], ['Publicado em', v.veiculo], ['DOI', v.doi], ['Idioma', v.idioma], ['Área', v.area]] });
+      g.push({ titulo: 'Onde encontrou', passo: idx('Onde encontrou'), itens: [['Busca', v.idBusca], ['Base', v.base], ['Endereço', v.url], ['Acessado em', v.dataAcesso], ['Texto completo', v.acesso], ['Arquivo', arq], ['Zotero', E.zotero], ['ABNT', v.abnt]] });
+      g.push({ titulo: 'O estudo', passo: idx('O estudo'), itens: [['Território', v.abrangencia], ['Local', v.localEstudo], ['Tipo de estudo', v.tipoEstudo], ['Pesquisados', v.populacao], ['Amostra', v.amostra], ['Período dos dados', v.periodo]] });
+    }
+    if (E.tipo === 'doc' || E.tipo === 'bib') {
+      g.push({ titulo: 'Conteúdo', passo: idx('Conteúdo'), itens: (E.tipo === 'doc' ? [['Território', v.abrangencia], ['Municípios', v.municipios]] : []).concat([['Resumo', v.resumo], ['Palavras-chave', v.palavras]]) });
+      g.push({ titulo: 'Relação com a pesquisa', passo: idx('Relação com a pesquisa'), itens: [['Objetivo principal', v.eixo1], ['Outros objetivos', E.eixosExtras.join('; ')], ['Formas de violência', E.formas.join('; ')], ['Achados', achadosTexto()], ['Importância', v.relevancia]] });
+    }
+    if (E.tipo === 'comp') { var f = fonteEscolhida(); g.push({ titulo: 'Fonte', passo: 0, itens: [['Fonte', f ? f.id + ' · ' + f.titulo : '']] }); }
+    if (E.tipo !== 'busca') {
+      g.push({ titulo: 'Citações (' + E.trechos.length + ')', passo: idx('Citações'), itens: E.trechos.length ? E.trechos.map(function (t, i) { return ['Citação ' + (i + 1), '“' + t.trecho.slice(0, 160) + (t.trecho.length > 160 ? '…' : '') + '” ' + t.citacao]; }) : [['', 'Nenhuma citação.']] });
+      var temNum = E.tipo === 'comp' || v.quanti === 'Sim';
+      g.push({ titulo: 'Números (' + (temNum ? E.indicadores.length : 0) + ')', passo: idx('Números'), itens: temNum && E.indicadores.length ? E.indicadores.map(function (n, i) {
+        return ['Número ' + (i + 1), n.indicador + ': ' + n.valor + ' ' + (n.unidade || '') + ' · ' + n.ano + ' · ' + n.territorio + (n.recorte && n.recorte !== 'Total' ? ' · ' + n.catRecorte : '')]; }) : [['', 'Nenhum número.']] });
+    }
+    if (E.tipo === 'busca') g.push({ titulo: 'A busca', passo: 0, itens: [['Base', v.base], ['Data', v.dataBusca], ['Busca', v.string], ['Filtros', v.filtros], ['Resultados', v.nResultados], ['Após triagem', v.nTriagem], ['Incluídos', v.nIncluidos], ['Observações', v.obs]] });
+    return g;
+  }
+  function achadosTexto() {
+    return [E.v.eixo1].concat(E.eixosExtras).filter(Boolean).filter(function (e) { return !vazio(E.achados[e]); })
+      .map(function (e) { return e.split(')')[0] + ') ' + E.achados[e].trim(); }).join('\n\n');
+  }
+
+  var FLUXOS = {
+    doc: { nome: 'Documento', etapas: function () { return [etapaIdentDoc(), etapaOrigem(), etapaConteudo(), etapaPesquisa(), etapaTrechos(), etapaNumeros(), etapaRevisao()]; } },
+    bib: { nome: 'Texto acadêmico', etapas: function () { return [etapaIdentBib(), etapaOrigem(), etapaTerritorioEstudo(), etapaConteudo(), etapaPesquisa(), etapaTrechos(), etapaNumeros(), etapaRevisao()]; } },
+    busca: { nome: 'Busca em base de dados', etapas: function () { return [etapaBusca(), etapaRevisao()]; } },
+    comp: { nome: 'Acrescentar a uma fonte', etapas: function () { return [etapaEscolherFonte(), etapaTrechos(), etapaNumeros(), etapaRevisao()]; } }
+  };
+
+  // ------------------------------------------------------------ rascunho
+  function novaFicha(tipo) {
+    return { tipo: tipo, passo: 0, visto: 0, v: {}, eixosExtras: [], formas: [], achados: {}, trechos: [], indicadores: [], sigilo: [false, false, false], linkArquivo: '', zotero: '' };
+  }
+  function semFuncoes(o) { return JSON.parse(JSON.stringify(o, function (k, v) { return (k === 'etapas' || k === 'voltarPara' || k === '_erros') ? undefined : v; })); }
+  var tSalvar = null;
+  function salvarRascunho() {
+    clearTimeout(tSalvar);
+    tSalvar = setTimeout(function () {
+      if (!E) return;
+      LS.setItem(RASCUNHO_LS, JSON.stringify({ atual: semFuncoes(E), pendente: E.voltarPara ? semFuncoes(E.voltarPara) : null, em: new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) }));
+      var s = document.getElementById('salvo'); if (s) s.textContent = 'Rascunho salvo neste navegador';
+    }, 400);
+  }
+  function lerRascunho() { try { return JSON.parse(LS.getItem(RASCUNHO_LS) || 'null'); } catch (e) { return null; } }
+
+  // ------------------------------------------------------------ telas
+  function cabecalho() {
+    var col = LS.getItem(COLETOR_LS);
+    document.getElementById('quem').textContent = col && !(D && D.eu.codigo) ? 'Coletor ' + col : '';
+    document.getElementById('btInicio').classList.toggle('escondido', !E);
+  }
+  document.getElementById('btInicio').addEventListener('click', function () { E = null; telaInicio(); });
+
+  function telaPortao(msg) {
+    E = null; cabecalho();
+    tela.innerHTML = '';
+    var inp = h('input', { type: 'password', id: 'campoChave', autocomplete: 'off', placeholder: 'XXXX-XXXX-XXXX', classe: 'medio' });
+    var entrar = function () { if (!inp.value.trim()) return; chave = inp.value.trim().toUpperCase(); LS.setItem(CHAVE_LS, chave); comecar(); };
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') entrar(); });
+    tela.appendChild(h('div', { classe: 'cartao', style: 'max-width:560px;margin:40px auto' }, [
+      h('h2', { texto: 'Chave de acesso' }),
+      h('p', { classe: 'lead', texto: 'É a mesma chave da página inicial. Ela fica guardada neste navegador.' }),
+      msg ? h('div', { classe: 'msg erro', texto: msg }) : null,
+      h('div', { classe: 'linha2' }, [inp, h('button', { type: 'button', classe: 'btn pri', texto: 'Entrar', onclick: entrar })])
+    ]));
+    inp.focus();
+  }
+
+  function carregar(depois) {
+    if (!depois) tela.innerHTML = '<div class="carregando">Carregando…</div>';
+    chamar('getDadosFormulario', [chave], function (d) { D = d; menuGeral('fichas', d.urlApp, d.papel, d.eu); if (depois) depois(); else telaInicio(); },
+      function (m) { tela.innerHTML = ''; tela.appendChild(h('div', { classe: 'msg erro', texto: 'Não foi possível carregar: ' + m })); });
+  }
+
+  function telaInicio() {
+    E = null; cabecalho();
+    tela.innerHTML = '';
+    tela.appendChild(h('h1', { texto: 'O que você vai registrar?' }));
+    tela.appendChild(h('p', { classe: 'lead', texto: 'O formulário pergunta uma coisa de cada vez e explica cada campo. Se precisar parar, o rascunho fica salvo neste navegador.' }));
+    var colObj = { c: LS.getItem(COLETOR_LS) || '' };
+    if (!D.eu.codigo) tela.appendChild(h('div', { classe: 'cartao' }, [pergunta('coletor', { t: 'Primeiro, qual é o seu código de coletor?', d: 'A coordenação deu um código para cada bolsista. Ele aparece no quadro geral no lugar do seu nome.' },
+      cartoes(colObj, 'c', lista('Coletor'), { pequenos: true, aoMudar: function (op) { LS.setItem(COLETOR_LS, op); } }))]));
+    var meu = LS.getItem(COLETOR_LS);
+    var pend = (D.fontes || []).filter(function (f) { return f.coletor === meu && (D.statusEditaveis || []).indexOf(f.status) !== -1; });
+    if (meu && pend.length) {
+      tela.appendChild(h('h2', { texto: pend.length === 1 ? 'Uma ficha sua para terminar ou corrigir' : pend.length + ' fichas suas para terminar ou corrigir' }));
+      var caixa = h('div', { classe: 'pendencias' });
+      pend.forEach(function (f) {
+        var corrigir = f.status === 'Pendente de correção';
+        var bt = h('button', { type: 'button', classe: 'btn pri', texto: corrigir ? 'Corrigir' : 'Continuar', onclick: function () { abrirFicha(f.id, bt); } });
+        caixa.appendChild(h('div', { classe: 'pend' + (corrigir ? ' corrigir' : '') }, [
+          h('div', {}, [h('b', { texto: f.id + ' · ' + f.titulo }), h('small', { texto: corrigir ? 'A coordenação pediu correção' : 'Você marcou como incompleta' }),
+            corrigir && f.notaRevisao ? h('div', { classe: 'nota' }, [h('strong', { texto: 'O que corrigir: ' }), f.notaRevisao]) : null]), bt]));
+      });
+      tela.appendChild(caixa);
+      tela.appendChild(h('h2', { texto: 'Ou registre algo novo' }));
+    }
+    if (D.nRegistros && D.urlApp) tela.appendChild(h('div', { classe: 'atalho' }, [h('span', { texto: 'O que já foi aceito abre com a ficha meio preenchida.' }), h('a', { classe: 'btn leve', style: 'text-decoration:none', href: D.urlApp + '?p=triagem&aba=fichas', target: '_top', texto: 'Ver fichas a preencher' })]));
+    var rasc = lerRascunho();
+    if (rasc && rasc.atual && FLUXOS[rasc.atual.tipo]) {
+      var r = rasc.atual;
+      tela.appendChild(h('div', { classe: 'msg aviso' }, [h('b', { texto: 'Você tem uma ficha em andamento' }), ': ' + FLUXOS[r.tipo].nome + (r.v && r.v.titulo ? ' · ' + r.v.titulo : '') + ' (salva em ' + rasc.em + '). Começar outra apaga esta. ',
+        h('button', { type: 'button', classe: 'btn link', texto: 'Continuar esta ficha', onclick: function () { retomar(rasc); } }), '  ·  ',
+        h('button', { type: 'button', classe: 'btn link', texto: 'Apagar', onclick: function () { LS.removeItem(RASCUNHO_LS); telaInicio(); } })]));
+    }
+    var ops = [
+      ['doc', 'Um documento', 'Lei, portaria, plano, relatório, boletim, ata, ofício, material de campanha'],
+      ['bib', 'Um texto acadêmico', 'Artigo, tese, dissertação, TCC, livro, capítulo, trabalho em evento'],
+      ['busca', 'Uma busca em base de dados', 'O que você pesquisou na SciELO, BVS, BDTD… Registre antes das referências que vieram dela'],
+      ['comp', 'Citações ou números de uma fonte já registrada', 'Para completar uma ficha que já tem código']
+    ];
+    var g = h('div', { classe: 'opcoes-inicio' });
+    ops.forEach(function (o) {
+      var b = h('button', { type: 'button', classe: 'op-inicio', 'data-fluxo': o[0], onclick: function () {
+        if (!LS.getItem(COLETOR_LS)) { var q = document.getElementById('q-coletor'); q.classList.add('invalida'); q.querySelector('.q-err').textContent = 'Escolha seu código antes de começar.'; q.scrollIntoView({ behavior: 'smooth' }); return; }
+        iniciar(o[0]);
+      } });
+      b.innerHTML = DESENHOS[o[0]];
+      b.appendChild(h('strong', { texto: o[1] }));
+      b.appendChild(h('span', { texto: o[2] }));
+      g.appendChild(b);
+    });
+    tela.appendChild(g);
+  }
+
+  // Abre uma ficha já enviada (incompleta ou devolvida) no mesmo passo a passo, com as respostas preenchidas
+  function lerAchados(txt, eixo1) {
+    var out = {}, eixos = lista('Eixo');
+    var partes = String(txt || '').split(/\n\s*\n(?=[a-d]\) )/);
+    partes.forEach(function (p) {
+      var m = /^([a-d])\) ([\s\S]*)$/.exec(p.trim());
+      var rot = m && eixos.filter(function (e) { return e.charAt(0) === m[1]; })[0];
+      if (rot) out[rot] = m[2].trim(); else if (p.trim() && eixo1) out[eixo1] = ((out[eixo1] ? out[eixo1] + '\n\n' : '') + p.trim());
+    });
+    return out;
+  }
+  function abrirFicha(id, bt) {
+    bt.disabled = true; bt.textContent = 'Abrindo…';
+    chamar('getFicha', [chave, id], function (r) {
+      var tipo = r.aba === 'Documentos' ? 'doc' : 'bib';
+      E = novaFicha(tipo);
+      var c = r.campos, v = {};
+      (D.esquema[r.aba] || []).forEach(function (campo) { if (campo.t !== 'arquivo') v[campo.k] = (c[campo.k] === null || c[campo.k] === undefined) ? '' : String(c[campo.k]); });
+      E.eixosExtras = [v.eixo2, v.eixo3].filter(Boolean);
+      E.formas = [v.forma1, v.forma2].filter(Boolean);
+      E.achados = lerAchados(c.achados, v.eixo1);
+      ['eixo2', 'eixo3', 'forma1', 'forma2', 'achados'].forEach(function (k) { delete v[k]; });
+      var arq = String(c.arquivo || ''), mz = /(?:^|\s*;\s*)Zotero:\s*(.+)$/.exec(arq);
+      if (mz) { E.zotero = mz[1].trim(); arq = arq.slice(0, mz.index).trim(); }
+      E.linkArquivo = arq;
+      v.status = '';
+      E.v = v; E.editando = id; E.statusAnterior = String(c.status); E.notaRevisao = String(c.notaRevisao || '');
+      E.nTrechosExist = r.nTrechos; E.nIndExist = r.nIndicadores;
+      E.etapas = FLUXOS[tipo].etapas();
+      E.visto = E.etapas.length - 1;
+      arquivoSel = null;
+      salvarRascunho(); telaFluxo(); window.scrollTo(0, 0);
+    }, function (m) {
+      bt.disabled = false; bt.textContent = 'Tentar de novo';
+      tela.insertBefore(h('div', { classe: 'msg erro', texto: 'Não foi possível abrir ' + id + ': ' + m }), tela.firstChild);
+    });
+  }
+
+  // Abre a ficha de um trabalho incluído na triagem, com os dados que o coletor já trouxe
+  function abrirDaTriagem(id) {
+    if (!LS.getItem(COLETOR_LS)) { avisoInicio('Escolha o seu código e volte à tela de triagem para abrir a ficha.'); return; }
+    var rasc = lerRascunho();
+    if (rasc && rasc.atual && rasc.atual.idRegistro === id) { retomar(rasc); return; }
+    var abrir = function () {
+      tela.innerHTML = '<div class="carregando">Abrindo a ficha…</div>';
+      chamar('getRegistroParaFicha', [chave, id], function (r) {
+        iniciar(r.fonte);
+        Object.keys(r.campos).forEach(function (k) { if (r.campos[k]) E.v[k] = r.campos[k]; });
+        E.idRegistro = r.id; E.resumoBase = r.resumoBase; E.temaTriagem = r.tema; E.linkArquivo = r.arquivo || ''; E.temArquivo = !!r.arquivo;
+        salvarRascunho(); telaFluxo();
+      }, function (m) { telaInicio(); avisoInicio(m); });
+    };
+    if (rasc && rasc.atual && FLUXOS[rasc.atual.tipo]) {
+      // Não apaga uma ficha em andamento sem a pessoa saber
+      telaInicio();
+      tela.insertBefore(h('div', { classe: 'msg aviso' }, [h('b', { texto: 'Há uma ficha em andamento neste navegador. ' }), 'Abrir o trabalho da triagem apaga esse rascunho. ',
+        h('button', { type: 'button', classe: 'btn link', texto: 'Abrir mesmo assim', onclick: abrir })]), tela.firstChild);
+      return;
+    }
+    abrir();
+  }
+  function avisoInicio(m) { tela.insertBefore(h('div', { classe: 'msg aviso', texto: m }), tela.firstChild); }
+
+  function retomar(rasc) {
+    E = rasc.atual;
+    if (rasc.pendente) { E.voltarPara = rasc.pendente; E.voltarPara.etapas = null; }
+    E.etapas = FLUXOS[E.tipo].etapas();
+    arquivoSel = null;
+    telaFluxo();
+  }
+
+  function iniciar(tipo, opc) {
+    var anterior = opc && opc.voltarPara;
+    E = novaFicha(tipo);
+    if (anterior) E.voltarPara = anterior;
+    E.etapas = FLUXOS[tipo].etapas();
+    if (!anterior) arquivoSel = null;
+    salvarRascunho();
+    telaFluxo();
+    window.scrollTo(0, 0);
+  }
+
+  function irPara(i) { E.passo = i; E.visto = Math.max(E.visto, i); E._erros = null; salvarRascunho(); telaFluxo(); window.scrollTo(0, 0); }
+  function rolarPara(id, sel) { setTimeout(function () { var b = document.getElementById(id); if (b) { b.scrollIntoView({ behavior: 'smooth', block: 'start' }); var t = sel && b.querySelector(sel); if (t) t.focus({ preventScroll: true }); } }, 30); }
+
+  // Redesenha só se ninguém estiver digitando num campo de texto
+  function redesenharSeguro() { var a = document.activeElement; if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA') && a.type !== 'checkbox') return; redesenhar(); }
+  function redesenhar() {
+    if (!E) { telaInicio(); return; }
+    var y = window.scrollY;
+    var foco = document.activeElement && document.activeElement.id;
+    telaFluxo(true);
+    window.scrollTo(0, y);
+    if (foco) { var f = document.getElementById(foco); if (f && f.tagName !== 'BUTTON') f.focus({ preventScroll: true }); }
+  }
+
+  function telaFluxo(redesenho) {
+    cabecalho();
+    var etapas = E.etapas, passo = etapas[E.passo];
+    tela.innerHTML = '';
+    var ol = h('ol');
+    etapas.forEach(function (et, i) {
+      ol.appendChild(h('li', { classe: (i === E.passo ? 'atual' : '') + (i < E.visto && i !== E.passo ? ' feito' : '') }, [
+        h('button', { type: 'button', disabled: i > E.visto ? true : null, 'aria-current': i === E.passo ? 'step' : null, onclick: function () { irPara(i); } }, [h('span', { classe: 'n', texto: String(i + 1) }), et.titulo])]));
+    });
+    var trilha = h('nav', { classe: 'trilha', 'aria-label': 'Etapas' }, [h('div', { classe: 'tt', texto: FLUXOS[E.tipo].nome }), ol]);
+    var conteudo = h('section', { classe: 'passo' }, [
+      h('div', { classe: 'progresso' }, [h('div', { classe: 'barra' }, [h('i', { style: 'width:' + Math.round((E.passo + 1) / etapas.length * 100) + '%' })]),
+        h('div', { classe: 'txt', texto: FLUXOS[E.tipo].nome + ' · etapa ' + (E.passo + 1) + ' de ' + etapas.length })])
+    ]);
+    if (E.editando && E.passo === 0) conteudo.appendChild(h('div', { classe: 'msg aviso' }, [h('b', { texto: (E.statusAnterior === 'Pendente de correção' ? 'Corrigindo a ficha ' : 'Completando a ficha ') + E.editando + '. ' }),
+      E.statusAnterior === 'Pendente de correção' && E.notaRevisao ? 'A coordenação pediu: “' + E.notaRevisao + '”. ' : '',
+      'Suas respostas anteriores já estão preenchidas. No computador, clique direto na etapa que precisa mudar, na lista ao lado; no celular, avance com Continuar. O código da ficha não muda.']));
+    if (E.idRegistro && E.passo === 0) conteudo.appendChild(h('div', { classe: 'msg aviso' }, [h('b', { texto: (E.tipo === 'doc' ? 'Documento enviado pela equipe (' : 'Trabalho vindo da triagem (') + E.idRegistro + '). ' }),
+      'O que já se sabe está preenchido, mas pode ter erro: confira.' + (E.temaTriagem ? ' Tema: ' + E.temaTriagem + '.' : ''), botaoArquivo(E.idRegistro)]));
+    if (E.idRegistro && E.resumoBase && passo.titulo === 'Conteúdo') conteudo.appendChild(h('details', { classe: 'saiba', style: 'margin-bottom:18px' }, [
+      h('summary', { texto: 'Ver o resumo original do trabalho' }), h('div', { style: 'white-space:pre-wrap', texto: E.resumoBase })]));
+    if (E.editando && (passo.titulo === 'Citações' || passo.titulo === 'Números')) {
+      var ja = passo.titulo === 'Citações' ? E.nTrechosExist : E.nIndExist;
+      if (ja) conteudo.appendChild(h('div', { classe: 'msg aviso', texto: 'Esta ficha já tem ' + ja + (passo.titulo === 'Citações' ? (ja === 1 ? ' citação gravada' : ' citações gravadas') : (ja === 1 ? ' número gravado' : ' números gravados')) + '. O que você acrescentar aqui é somado. Para mudar uma já gravada, escreva o pedido em "Ficou alguma dúvida?", no fim.' }));
+    }
+    if (E.voltarPara && E.tipo === 'busca') conteudo.appendChild(h('div', { classe: 'msg aviso', texto: 'Depois de registrar a busca, você volta para a ficha que estava preenchendo.' }));
+    conteudo.appendChild(h('div', { classe: 'etapa', texto: 'Etapa ' + (E.passo + 1) + ' de ' + etapas.length }));
+    conteudo.appendChild(h('h2', { texto: passo.titulo }));
+    conteudo.appendChild(h('p', { classe: 'porque', texto: passo.porque }));
+    conteudo.appendChild(h('div', { classe: 'resumo-erros', id: 'erros', 'aria-live': 'polite' }));
+    var corpo = h('div');
+    passo.desenhar(corpo);
+    conteudo.appendChild(corpo);
+    var ultimo = E.passo === etapas.length - 1;
+    var voltar = h('button', { type: 'button', classe: 'btn', texto: E.passo === 0 ? (E.voltarPara ? '← Voltar para a ficha' : 'Cancelar') : '← Voltar', onclick: function () {
+      if (E.passo > 0) irPara(E.passo - 1); else if (E.voltarPara) voltarParaFicha(); else telaInicio(); } });
+    var seguir = h('button', { type: 'button', classe: 'btn pri', id: 'btSeguir', texto: ultimo ? 'Enviar' : 'Continuar →', onclick: function () {
+      var erros = passo.validar();
+      mostrarErros(erros);
+      if (erros.length) return;
+      if (ultimo) enviar(); else irPara(E.passo + 1);
+    } });
+    conteudo.appendChild(h('div', { classe: 'nav' }, [voltar, h('span', { classe: 'salvo', id: 'salvo' }), seguir]));
+    tela.appendChild(h('div', { classe: 'fluxo' }, [trilha, conteudo]));
+    // Depois de uma tentativa de seguir, os campos ainda pendentes continuam marcados enquanto a pessoa corrige
+    if (redesenho && E._erros) mostrarErros(passo.validar().filter(function (e) { return E._erros.indexOf(e.q) !== -1; }), true);
+  }
+
+  function mostrarErros(erros, silencioso) {
+    E._erros = erros.map(function (e) { return e.q; });
+    document.querySelectorAll('.invalida').forEach(function (q) { q.classList.remove('invalida'); var p = q.querySelector('.q-err'); if (p) p.textContent = ''; });
+    var box = document.getElementById('erros');
+    box.innerHTML = '';
+    if (!erros.length) return;
+    erros.forEach(function (e) {
+      var q = document.getElementById('q-' + e.q);
+      if (q) { q.classList.add('invalida'); var p = q.querySelector('.q-err'); if (p && !p.textContent) p.textContent = e.msg; }
+    });
+    if (silencioso) return;
+    box.appendChild(h('div', { classe: 'msg erro', texto: erros.length === 1 ? 'Falta 1 resposta nesta etapa. Ela está marcada em vermelho.' : 'Faltam ' + erros.length + ' respostas nesta etapa. Elas estão marcadas em vermelho.' }));
+    var primeiro = document.getElementById('q-' + erros[0].q);
+    (primeiro || box).scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function voltarParaFicha() {
+    E = E.voltarPara; E.etapas = FLUXOS[E.tipo].etapas();
+    salvarRascunho(); telaFluxo();
+  }
+
+  // ------------------------------------------------------------ envio
+  function montarPayload() {
+    var v = E.v, campos = {};
+    Object.keys(v).forEach(function (k) { campos[k] = v[k]; });
+    campos.coletor = LS.getItem(COLETOR_LS);
+    if (E.tipo === 'doc' || E.tipo === 'bib') {
+      campos.eixo2 = E.eixosExtras[0] || ''; campos.eixo3 = E.eixosExtras[1] || '';
+      campos.forma1 = E.formas[0] || ''; campos.forma2 = E.formas[1] || '';
+      campos.achados = achadosTexto();
+      if (E.tipo === 'doc' && NORMATIVOS.indexOf(v.tipo) === -1) { campos.numAto = ''; campos.vigencia = ''; }
+      if (E.tipo === 'doc' && v.tipo !== 'Outro (especificar)') campos.tipoEsp = '';
+      if (E.tipo === 'doc' && !(v.abrangencia === 'Municipal' || v.abrangencia === 'Região de Desenvolvimento de PE')) campos.municipios = '';
+    }
+    var trechos = E.trechos.map(function (t) {
+      var c = /^c\)/.test(t.eixo || '');
+      return { trecho: t.trecho, localizacao: t.localizacao, citacao: t.citacao, eixo: t.eixo, categoria: t.categoria, anonimizado: t.anonimizado,
+        tipoInfoAutoria: c ? t.tipoInfoAutoria : '', quemFormula: c ? t.quemFormula : '', comentario: t.comentario };
+    });
+    var inds = (E.tipo === 'comp' || v.quanti === 'Sim') ? E.indicadores.map(function (n) {
+      var o = {}; Object.keys(n).forEach(function (k) { o[k] = n[k]; }); if (o.recorte === 'Total') o.catRecorte = ''; return o; }) : [];
+    return { campos: campos, trechos: trechos, indicadores: inds };
+  }
+
+  function enviar() {
+    var bt = document.getElementById('btSeguir');
+    bt.disabled = true; bt.textContent = 'Enviando…';
+    var falhou = function (m) {
+      bt.disabled = false; bt.textContent = 'Enviar';
+      var box = document.getElementById('erros');
+      box.innerHTML = '';
+      box.appendChild(h('div', { classe: 'msg erro', texto: 'A ficha não foi gravada. ' + m.replace('Corrija antes de enviar:', 'Corrija:') }));
+      box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+    var p = montarPayload();
+    if (E.tipo === 'busca') { chamar('salvarBusca', [chave, { campos: p.campos }], sucesso, falhou); return; }
+    if (E.tipo === 'comp') {
+      chamar('salvarComplementos', [chave, { idFonte: E.v.idFonte, coletor: p.campos.coletor, trechos: p.trechos, indicadores: p.indicadores, confirmaSigilo: true }], sucesso, falhou);
+      return;
+    }
+    var mandar = function (arq) {
+      chamar(E.editando ? 'atualizarFonte' : 'salvarFonte', [chave, { id: E.editando || '', idRegistro: E.idRegistro || '', aba: E.tipo === 'doc' ? 'Documentos' : 'Bibliografia', campos: p.campos, arquivo: arq, linkArquivo: E.linkArquivo, zotero: E.zotero,
+        trechos: p.trechos, indicadores: p.indicadores, confirmaSigilo: true }], sucesso, falhou);
+    };
+    if (!arquivoSel) { mandar(null); return; }
+    bt.textContent = 'Lendo o arquivo…';
+    var leitor = new FileReader();
+    leitor.onload = function () { bt.textContent = 'Enviando…'; mandar({ nome: arquivoSel.name, tipo: arquivoSel.type || 'application/octet-stream', base64: String(leitor.result).split(',')[1] || '' }); };
+    leitor.onerror = function () { falhou('Não foi possível ler o arquivo.'); };
+    leitor.readAsDataURL(arquivoSel);
+  }
+
+  function sucesso(r) {
+    var tipo = E.tipo, anterior = E.voltarPara, daTriagem = E.idRegistro;
+    if (tipo === 'doc') LS.setItem(ORGAO_LS, JSON.stringify({ autoria: E.v.autoria, esfera: E.v.esfera, localAcesso: E.v.localAcesso, formato: E.v.formato }));
+    arquivoSel = tipo === 'busca' && anterior ? arquivoSel : null;
+    LS.removeItem(RASCUNHO_LS);
+    carregar(function () {
+      if (tipo === 'busca' && anterior) {
+        E = anterior; E.etapas = FLUXOS[E.tipo].etapas(); E.v.idBusca = r.id;
+        var b = D.buscas.filter(function (x) { return x.id === r.id; })[0]; if (b) E.v.base = b.base;
+        salvarRascunho(); telaFluxo();
+        document.getElementById('erros').appendChild(h('div', { classe: 'msg ok', texto: 'Busca ' + r.id + ' registrada e já escolhida nesta ficha. Continue de onde parou.' }));
+        return;
+      }
+      E = null; cabecalho();
+      tela.innerHTML = '';
+      var c = h('div', { classe: 'cartao sucesso' });
+      var ic = h('div', { classe: 'ic' }); ic.innerHTML = DESENHOS.ok; c.appendChild(ic);
+      c.appendChild(h('h2', { texto: tipo === 'busca' ? 'Busca registrada' : tipo === 'comp' ? 'Citações e números gravados' : r.atualizada ? 'Ficha atualizada' : 'Ficha enviada' }));
+      c.appendChild(h('p', { classe: 'ajuda', texto: tipo === 'comp' ? 'Na fonte' : 'Código' }));
+      c.appendChild(h('div', { classe: 'codigo', texto: r.id }));
+      if (r.trechos && r.trechos.length) c.appendChild(h('p', { classe: 'ajuda', texto: r.trechos.length + (r.trechos.length === 1 ? ' citação: ' : ' citações: ') + r.trechos.join(', ') }));
+      if (r.indicadores && r.indicadores.length) c.appendChild(h('p', { classe: 'ajuda', texto: r.indicadores.length + (r.indicadores.length === 1 ? ' número: ' : ' números: ') + r.indicadores.join(', ') }));
+      if (tipo === 'busca') c.appendChild(h('p', { classe: 'ajuda', texto: 'Ela já aparece na ficha de texto acadêmico, na etapa "Onde encontrou".' }));
+      c.appendChild(h('div', { classe: 'acoes-fim' }, [
+        h('button', { type: 'button', classe: 'btn pri', texto: tipo === 'busca' ? 'Registrar um texto desta busca' : 'Registrar outra', onclick: function () { iniciar(tipo === 'busca' ? 'bib' : tipo); if (tipo === 'busca') { E.v.idBusca = r.id; var b = D.buscas.filter(function (x) { return x.id === r.id; })[0]; if (b) E.v.base = b.base; } } }),
+        (tipo === 'doc' || tipo === 'bib') ? h('button', { type: 'button', classe: 'btn', texto: 'Acrescentar citações a esta fonte', onclick: function () { iniciar('comp'); E.v.idFonte = r.id; irPara(1); } }) : null,
+        daTriagem && D.urlApp ? h('a', { classe: 'btn', style: 'text-decoration:none', href: D.urlApp + '?p=triagem&aba=fichas', target: '_top', texto: 'Ver as outras fichas' }) : null,
+        h('button', { type: 'button', classe: 'btn', texto: 'Ver minhas fichas', onclick: telaInicio })
+      ]));
+      tela.appendChild(c);
+      window.scrollTo(0, 0);
+    });
+  }
+
+  // ------------------------------------------------------------ começo
+  // ?reg=REG-00001 no endereço: a pessoa veio da tela de triagem
+  var regDoLink = '';
+  function comecar() {
+    if (!chave) { telaPortao(); return; }
+    carregar(regDoLink ? function () { var id = regDoLink; regDoLink = ''; abrirDaTriagem(id); } : null);
+  }
+  if (google.script.url) google.script.url.getLocation(function (l) { regDoLink = (l.parameter && l.parameter.reg) || ''; comecar(); });
+  else { regDoLink = new URLSearchParams(window.location.search).get('reg') || ''; comecar(); }
+}
+</script>
+</body>
+</html>

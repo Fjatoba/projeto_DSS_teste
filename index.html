@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>Repositório da pesquisa, versão 1.2 (teste)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; height: 100%; } body { display: flex; flex-direction: column; height: 100dvh; background: #17302f; font: 15px/1.35 Figtree, system-ui, sans-serif; }
+  #faixa { display: flex; gap: 6px 16px; align-items: center; justify-content: space-between; padding: 7px 16px; color: #fff; } #faixa button { font: inherit; color: inherit; background: none; border: 1px solid #ffffff88; border-radius: 8px; padding: 5px 12px; cursor: pointer; white-space: nowrap; }
+  #faixa button:focus-visible { outline: 3px solid #f0a500; } #tela { flex: 1; min-height: 0; background: #eef3f2; } iframe { display: block; width: 100%; height: 100%; border: 0; }
+</style>
+</head>
+<body>
+<div id="faixa"><span><b>Versão de teste.</b> Nada fica gravado. As fichas, os números e as pessoas são inventados.</span><button type="button" id="recomecar">Recomeçar</button></div>
+<div id="tela"></div>
+<script src="planilha.js"></script>
+<script src="banco.js"></script>
+<script src="servidor.js"></script>
+<script>
+{
+  const caixa = document.getElementById('tela'), ls = {}, TELAS = ["inicio","buscar","enviar","triagem","fichas","painel","analises"]; let quadro = null, baixa = null;
+  if (window.claude && window.claude.use) window.claude.use('downloads').then(d => { baixa = d; }, () => {});
+  const abrir = destino => {
+    const q = new URLSearchParams(destino.replace(/^[^?]*\??/, '')), param = Object.fromEntries(q), p = TELAS.includes(param.p) ? param.p : param.reg ? 'fichas' : 'inicio';
+    if (quadro) quadro.remove();
+    quadro = document.createElement('iframe'); quadro.title = 'Repositório da pesquisa'; quadro.name = JSON.stringify({ ls, param }); quadro.allow = 'clipboard-write'; quadro.src = p + '.html'; caixa.appendChild(quadro);
+  };
+  window.addEventListener('message', e => {
+    if (!quadro || e.source !== quadro.contentWindow || !e.data) return; const m = e.data;
+    if (m.ls) { if (m.v === null) delete ls[m.ls]; else ls[m.ls] = m.v; }
+    else if (typeof m.ir === 'string') abrir(m.ir);
+    else if (m.salva && m.blob instanceof Blob) { const de = e.source, fim = erro => de.postMessage({ salvou: m.salva, erro }, '*'); if (!window.claude) { const a = document.createElement('a'); a.href = URL.createObjectURL(m.blob); a.download = String(m.nome); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); fim(''); } else if (!baixa) fim('Aqui o navegador não deixa baixar. Na ferramenta instalada funciona.'); else baixa.save({ filename: String(m.nome), data: m.blob }).then(() => fim(''), x => { if (!/declin|cancel/i.test(String(x && (x.code || x.message)))) fim('Não foi possível baixar agora. Tente de novo.'); }); }
+    else if (m.pede && /^[a-zA-Z]+$/.test(m.fn)) { const de = e.source; setTimeout(() => { let r = null, erro = ''; try { r = JSON.parse(JSON.stringify(window[m.fn].apply(null, m.args) ?? null)); } catch (x) { erro = x && x.message || String(x); } de.postMessage({ resp: m.pede, r, erro }, '*'); }, 250); }
+  });
+  document.getElementById('recomecar').addEventListener('click', () => location.reload());
+  abrir('');
+}
+</script>
+</body>
+</html>
